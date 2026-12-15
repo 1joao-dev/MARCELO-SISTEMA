@@ -86,7 +86,7 @@ function Topbar({ title, query, setQuery, onNew, setMobileOpen, onNotifications 
   return <header className="studio-topbar">
     <div className="topbar-heading">
       <button className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
-      <div><div className="micro-label">MF CLINICAL STUDIO <span> / </span> {title.toUpperCase()}</div><h1>{title}</h1></div>
+      <div><div className="micro-label">MF ODONTOLOGIA <span> / </span> {title.toUpperCase()}</div><h1>{title}</h1></div>
     </div>
     <div className="topbar-tools">
       <label className="studio-search"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar paciente ou procedimento" /><kbd><Command size={11} /> K</kbd></label>
@@ -321,7 +321,7 @@ export default function App() {
     <main className="studio-main">
       <Topbar title={title} query={query} setQuery={setQuery} onNew={() => setModal("appointment")} setMobileOpen={setMobileOpen} onNotifications={() => setNotifications(!notifications)}/>
       <AnimatePresence mode="wait">{React.cloneElement(pages[page], { key: page })}</AnimatePresence>
-      <footer className="studio-footer"><span>© 2026 · MARCELO FIGUEIREDO ODONTOLOGIA</span><span><i/> MF CLINICAL STUDIO <b>·</b> AMBIENTE DEMONSTRATIVO</span></footer>
+      <footer className="studio-footer"><span>© 2026 · MARCELO FIGUEIREDO ODONTOLOGIA</span><span><i/> MF ODONTOLOGIA <b>·</b> AMBIENTE DEMONSTRATIVO</span></footer>
     </main>
     <AnimatePresence>{modal && <Modal type={modal} onClose={() => setModal(null)} onSave={saveForm}/>}</AnimatePresence>
     <AnimatePresence>{selectedPatient && <PatientDrawer patient={patientForDrawer} onClose={() => setSelectedPatient(null)}/>}</AnimatePresence>
