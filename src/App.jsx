@@ -1,289 +1,277 @@
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Activity, AlertCircle, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3,
-  Bell, CalendarCheck, CalendarDays, Check, CheckCircle2, ChevronDown,
-  CircleDollarSign, Clock3, CreditCard, Download, Eye, FilePlus2, Filter,
-  LayoutDashboard, Mail, MapPin, Menu, MoreHorizontal, Package, Phone, Plus,
-  Search, Settings, ShieldCheck, Smile, Stethoscope, TrendingUp, Users, Wallet,
-  X, ClipboardList, UserRound
+  Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, CalendarDays,
+  CalendarCheck, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
+  CircleDollarSign, Clock3, CreditCard, FileText, Filter, LayoutDashboard,
+  Mail, Menu, MoreHorizontal, Plus, Search, Settings2, ShieldCheck, Sparkles,
+  Stethoscope, Users, Wallet, X, UserRound, ClipboardList, Smile, TrendingUp,
+  Phone, Eye, SlidersHorizontal, Layers3, ScanFace, LogOut, Command
 } from "lucide-react";
-import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer,
-  Tooltip, XAxis, YAxis
-} from "recharts";
 
-const navItems = [
-  { id: "overview", label: "Visão geral", icon: LayoutDashboard, section: "PRINCIPAL" },
+const nav = [
+  { id: "overview", label: "Visão geral", icon: LayoutDashboard, group: "CLÍNICA" },
   { id: "agenda", label: "Agenda", icon: CalendarDays },
   { id: "patients", label: "Pacientes", icon: Users },
-  { id: "records", label: "Prontuários", icon: ClipboardList, section: "ATENDIMENTO" },
+  { id: "records", label: "Prontuários", icon: ClipboardList, group: "CUIDADO" },
   { id: "treatments", label: "Tratamentos", icon: Smile },
-  { id: "finance", label: "Financeiro", icon: CreditCard, section: "GESTÃO" },
-  { id: "inventory", label: "Estoque", icon: Package },
-  { id: "reports", label: "Relatórios", icon: BarChart3 },
-  { id: "settings", label: "Configurações", icon: Settings }
+  { id: "finance", label: "Financeiro", icon: Wallet, group: "GESTÃO" },
+  { id: "settings", label: "Ajustes", icon: Settings2 }
 ];
 
-const appointments = [
-  { id: 1, time: "08:30", patient: "Ana Clara Martins", procedure: "Avaliação estética", doctor: "Dr. Marcelo", status: "Confirmada", color: "mint" },
-  { id: 2, time: "09:30", patient: "Roberto Almeida", procedure: "Implante dentário", doctor: "Dr. Marcelo", status: "Em atendimento", color: "blue" },
-  { id: 3, time: "10:30", patient: "Mariana Costa", procedure: "Facetas em resina", doctor: "Dra. Camila", status: "Confirmada", color: "gold" },
-  { id: 4, time: "13:30", patient: "Pedro Henrique", procedure: "Manutenção ortodôntica", doctor: "Dr. Marcelo", status: "Aguardando", color: "violet" },
-  { id: 5, time: "15:00", patient: "Juliana Ribeiro", procedure: "Clareamento", doctor: "Dra. Camila", status: "Confirmada", color: "mint" }
+const seedPatients = [
+  { id: "MF-1048", name: "Ana Clara Martins", initials: "AM", phone: "(11) 98842-1020", email: "ana.martins@email.com", last: "12 dez 2026", next: "18 dez · 09:00", status: "Em acompanhamento", tone: "sage", treatment: "Facetas em resina", progress: 72 },
+  { id: "MF-1047", name: "Roberto Almeida", initials: "RA", phone: "(11) 97731-8821", email: "roberto.a@email.com", last: "10 dez 2026", next: "Hoje · 09:30", status: "Em tratamento", tone: "blue", treatment: "Implante dentário", progress: 48 },
+  { id: "MF-1046", name: "Mariana Costa", initials: "MC", phone: "(11) 99650-4412", email: "mariana.c@email.com", last: "08 dez 2026", next: "Hoje · 10:30", status: "Em acompanhamento", tone: "sand", treatment: "Lentes de contato", progress: 86 },
+  { id: "MF-1045", name: "Pedro Henrique", initials: "PH", phone: "(11) 98120-6733", email: "pedro.h@email.com", last: "02 dez 2026", next: "Hoje · 13:30", status: "Em tratamento", tone: "lavender", treatment: "Ortodontia", progress: 35 },
+  { id: "MF-1044", name: "Juliana Ribeiro", initials: "JR", phone: "(11) 99220-5318", email: "juliana.r@email.com", last: "28 nov 2026", next: "Hoje · 15:00", status: "Ativo", tone: "rose", treatment: "Clareamento", progress: 100 }
 ];
 
-const patients = [
-  { id: "P-1048", name: "Ana Clara Martins", initials: "AM", phone: "(11) 98842-1020", email: "ana.martins@email.com", lastVisit: "12 dez, 2026", nextVisit: "18 dez, 2026", status: "Ativo", tone: "mint" },
-  { id: "P-1047", name: "Roberto Almeida", initials: "RA", phone: "(11) 97731-8821", email: "roberto.a@email.com", lastVisit: "10 dez, 2026", nextVisit: "Hoje, 09:30", status: "Em tratamento", tone: "blue" },
-  { id: "P-1046", name: "Mariana Costa", initials: "MC", phone: "(11) 99650-4412", email: "mariana.c@email.com", lastVisit: "08 dez, 2026", nextVisit: "Hoje, 10:30", status: "Ativo", tone: "gold" },
-  { id: "P-1045", name: "Pedro Henrique", initials: "PH", phone: "(11) 98120-6733", email: "pedro.h@email.com", lastVisit: "02 dez, 2026", nextVisit: "Hoje, 13:30", status: "Em tratamento", tone: "violet" },
-  { id: "P-1044", name: "Juliana Ribeiro", initials: "JR", phone: "(11) 99220-5318", email: "juliana.r@email.com", lastVisit: "28 nov, 2026", nextVisit: "Hoje, 15:00", status: "Ativo", tone: "rose" }
+const seedAppointments = [
+  { id: 1, time: "08:30", name: "Ana Clara Martins", initials: "AM", procedure: "Avaliação estética", duration: "45 min", status: "Confirmada", tone: "sage", professional: "Dr. Marcelo" },
+  { id: 2, time: "09:30", name: "Roberto Almeida", initials: "RA", procedure: "Implante dentário", duration: "90 min", status: "Em atendimento", tone: "blue", professional: "Dr. Marcelo" },
+  { id: 3, time: "10:30", name: "Mariana Costa", initials: "MC", procedure: "Facetas em resina", duration: "60 min", status: "Confirmada", tone: "sand", professional: "Dra. Camila" },
+  { id: 4, time: "13:30", name: "Pedro Henrique", initials: "PH", procedure: "Manutenção ortodôntica", duration: "40 min", status: "Aguardando", tone: "lavender", professional: "Dr. Marcelo" },
+  { id: 5, time: "15:00", name: "Juliana Ribeiro", initials: "JR", procedure: "Clareamento", duration: "50 min", status: "Confirmada", tone: "rose", professional: "Dra. Camila" }
 ];
 
-const revenueData = [
-  { month: "Jul", revenue: 18500, expenses: 9800 },
-  { month: "Ago", revenue: 22400, expenses: 11200 },
-  { month: "Set", revenue: 20700, expenses: 10300 },
-  { month: "Out", revenue: 26800, expenses: 12800 },
-  { month: "Nov", revenue: 24300, expenses: 11900 },
-  { month: "Dez", revenue: 31200, expenses: 14200 }
+const treatments = [
+  { title: "Reabilitação oral", subtitle: "Função, equilíbrio e naturalidade.", count: 28, icon: Layers3, tone: "sage", detail: "Planejamento individual e reabilitação." },
+  { title: "Facetas & lentes", subtitle: "Estética com atenção aos detalhes.", count: 36, icon: Smile, tone: "sand", detail: "Estética do sorriso e harmonia facial." },
+  { title: "Implantodontia", subtitle: "Precisão em cada etapa.", count: 42, icon: Stethoscope, tone: "blue", detail: "Planejamento e reabilitação com implantes." },
+  { title: "Ortodontia", subtitle: "Acompanhamento contínuo.", count: 54, icon: ScanFace, tone: "lavender", detail: "Alinhamento e acompanhamento dentário." },
+  { title: "Clareamento", subtitle: "Um sorriso com a sua identidade.", count: 31, icon: Sparkles, tone: "rose", detail: "Protocolos supervisionados." },
+  { title: "Avaliação clínica", subtitle: "O primeiro passo do cuidado.", count: 57, icon: ClipboardList, tone: "sage", detail: "Consulta inicial e plano individual." }
 ];
 
-const weeklyData = [
-  { day: "Seg", value: 12 }, { day: "Ter", value: 16 }, { day: "Qua", value: 11 },
-  { day: "Qui", value: 18 }, { day: "Sex", value: 15 }, { day: "Sáb", value: 8 }
+const revenue = [
+  { month: "JUL", amount: 18 }, { month: "AGO", amount: 22 },
+  { month: "SET", amount: 20 }, { month: "OUT", amount: 27 },
+  { month: "NOV", amount: 24 }, { month: "DEZ", amount: 31 }
 ];
 
-const money = (value) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(value);
-const dateLabel = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(new Date());
+const money = (v) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(v);
+const dateLong = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit", month: "long" }).format(new Date());
 
-function Brand() {
-  return (
-    <div className="brand">
-      <div className="brand-mark"><span>MF</span><i /></div>
-      <div className="brand-copy"><strong>MARCELO FIGUEIREDO</strong><small>ODONTOLOGIA</small></div>
+function BrandMark({ large = false }) {
+  return <div className={"mf-mark" + (large ? " mf-mark-large" : "")}><span>MF</span><i /></div>;
+}
+
+function Rail({ page, setPage, mobileOpen, setMobileOpen }) {
+  return <>
+    {mobileOpen && <button className="mobile-scrim" onClick={() => setMobileOpen(false)} aria-label="Fechar menu" />}
+    <aside className={"studio-rail" + (mobileOpen ? " rail-open" : "")}>
+      <div className="rail-brand"><BrandMark /><span className="rail-brand-name">MARCELO FIGUEIREDO<small>ODONTOLOGIA</small></span></div>
+      <div className="rail-label">ESPAÇO CLÍNICO</div>
+      <nav className="rail-nav">
+        {nav.map((item) => {
+          const Icon = item.icon;
+          return <React.Fragment key={item.id}>
+            {item.group && <div className="rail-group">{item.group}</div>}
+            <button title={item.label} aria-label={item.label} className={"rail-link" + (page === item.id ? " selected" : "")} onClick={() => { setPage(item.id); setMobileOpen(false); }}>
+              <Icon size={19} strokeWidth={1.7} /><span>{item.label}</span>{page === item.id && <i />}
+            </button>
+          </React.Fragment>;
+        })}
+      </nav>
+      <div className="rail-bottom">
+        <button className="rail-help" title="Ajuda"><span>?</span></button>
+        <div className="rail-profile"><div className="doctor-avatar">MF</div><div><b>Dr. Marcelo</b><small>Administrador</small></div><MoreHorizontal size={17} /></div>
+      </div>
+    </aside>
+  </>;
+}
+
+function Topbar({ title, query, setQuery, onNew, setMobileOpen, onNotifications }) {
+  return <header className="studio-topbar">
+    <div className="topbar-heading">
+      <button className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
+      <div><div className="micro-label">MF CLINICAL STUDIO <span> / </span> {title.toUpperCase()}</div><h1>{title}</h1></div>
     </div>
-  );
-}
-
-function Sidebar({ page, setPage, mobileOpen, setMobileOpen }) {
-  return (
-    <>
-      {mobileOpen && <button className="mobile-scrim" onClick={() => setMobileOpen(false)} aria-label="Fechar menu" />}
-      <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
-        <div className="sidebar-top"><Brand /><button className="icon-button sidebar-close" onClick={() => setMobileOpen(false)}><X size={18} /></button></div>
-        <div className="clinic-chip"><span className="online-dot" /><span>Consultório principal</span><ChevronDown size={14} /></div>
-        <nav className="nav-list">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.id}>
-                {item.section && <div className="nav-section">{item.section}</div>}
-                <button className={`nav-item ${page === item.id ? "active" : ""}`} onClick={() => { setPage(item.id); setMobileOpen(false); }}>
-                  <Icon size={18} strokeWidth={1.8} /><span>{item.label}</span>
-                  {item.id === "agenda" && <em className="nav-count">5</em>}
-                </button>
-              </div>
-            );
-          })}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="support-card">
-            <div className="support-icon"><ShieldCheck size={17} /></div>
-            <strong>Seu consultório, organizado.</strong>
-            <p>Gestão simples para cuidar melhor de cada paciente.</p>
-            <button onClick={() => setPage("settings")}>Central de ajuda <ArrowRight size={14} /></button>
-          </div>
-          <div className="profile-mini">
-            <div className="avatar avatar-doctor">MF</div>
-            <div><strong>Dr. Marcelo</strong><small>Administrador</small></div>
-            <MoreHorizontal size={18} className="muted-icon" />
-          </div>
-        </div>
-      </aside>
-    </>
-  );
-}
-
-function Topbar({ title, search, setSearch, setModal, setMobileOpen, notificationsOpen, setNotificationsOpen }) {
-  return (
-    <header className="topbar">
-      <div className="topbar-left">
-        <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
-        <div><div className="eyebrow">ESPAÇO DE GESTÃO</div><h1>{title}</h1></div>
-      </div>
-      <div className="topbar-actions">
-        <label className="search-box"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar paciente, consulta..." /><kbd>⌘ K</kbd></label>
-        <div className="notification-wrap">
-          <button className="icon-button notification-button" onClick={() => setNotificationsOpen(!notificationsOpen)} aria-label="Notificações"><Bell size={19} /><i /></button>
-          <AnimatePresence>
-            {notificationsOpen && <motion.div className="notification-popover" initial={{ opacity: 0, y: 8, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }}>
-              <div className="popover-head"><strong>Notificações</strong><span>Hoje</span></div>
-              <div className="notice"><span className="notice-icon mint"><CalendarCheck size={15} /></span><div><b>Consulta confirmada</b><p>Ana Clara confirmou o horário das 08:30.</p><small>Há 12 minutos</small></div></div>
-              <div className="notice"><span className="notice-icon gold"><AlertCircle size={15} /></span><div><b>Estoque baixo</b><p>Resina composta próxima do limite mínimo.</p><small>Há 1 hora</small></div></div>
-            </motion.div>}
-          </AnimatePresence>
-        </div>
-        <button className="top-add-button" onClick={() => setModal("appointment")}><Plus size={17} /> Nova consulta</button>
-      </div>
-    </header>
-  );
-}
-
-function PageHeading({ kicker, title, description, action, onAction }) {
-  return <div className="page-heading"><div><div className="eyebrow">{kicker}</div><h2>{title}</h2><p>{description}</p></div>{action && <button className="primary-button" onClick={onAction}><Plus size={17} />{action}</button>}</div>;
-}
-
-function StatCard({ icon: Icon, label, value, change, positive = true, note, accent }) {
-  return (
-    <motion.div className="stat-card" whileHover={{ y: -4 }} transition={{ duration: .2 }}>
-      <div className="stat-top"><span className={`stat-icon ${accent}`}><Icon size={19} /></span><button className="subtle-icon"><MoreHorizontal size={18} /></button></div>
-      <div className="stat-label">{label}</div>
-      <div className="stat-value">{value}</div>
-      <div className="stat-foot"><span className={positive ? "trend-up" : "trend-down"}>{positive ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{change}</span><span>{note}</span></div>
-    </motion.div>
-  );
-}
-
-function AppointmentRow({ item }) {
-  return (
-    <div className="appointment-row">
-      <div className="appointment-time"><strong>{item.time}</strong><span className="time-line" /></div>
-      <div className={`appointment-avatar ${item.color}`}>{item.patient.split(" ").map(p => p[0]).slice(0, 2).join("")}</div>
-      <div className="appointment-info"><strong>{item.patient}</strong><span>{item.procedure} <i>·</i> {item.doctor}</span></div>
-      <span className={`status-pill ${item.status === "Confirmada" ? "status-confirmed" : item.status === "Em atendimento" ? "status-progress" : item.status === "Concluída" ? "status-done" : "status-waiting"}`}>{item.status}</span>
-      <button className="subtle-icon row-more"><MoreHorizontal size={18} /></button>
+    <div className="topbar-tools">
+      <label className="studio-search"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar paciente ou procedimento" /><kbd><Command size={11} /> K</kbd></label>
+      <button className="top-icon" onClick={onNotifications} aria-label="Notificações"><Bell size={18} /><i /></button>
+      <button className="new-appointment" onClick={onNew}><Plus size={16} /><span>Novo atendimento</span></button>
     </div>
-  );
+  </header>;
 }
 
-function Dashboard({ setModal, setPage }) {
-  return (
-    <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .28 }}>
-      <div className="welcome-banner">
-        <div className="welcome-copy"><span className="welcome-tag"><span /> PAINEL DO CONSULTÓRIO</span><h2>Olá, Dr. Marcelo <span>✦</span></h2><p>Uma visão clara do seu dia para você focar no que realmente importa: seus pacientes.</p><div className="welcome-date"><CalendarDays size={15} />{dateLabel}</div></div>
-        <div className="welcome-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="tooth-mark"><Smile size={78} strokeWidth={1.1} /></div><span className="art-spark spark-one">✦</span><span className="art-spark spark-two">✧</span></div>
-        <div className="welcome-watermark">MF</div>
-      </div>
+function PageIntro({ index, eyebrow, title, description, action, onAction }) {
+  return <motion.div className="page-intro" initial={{ opacity: 0, y: 18, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: .55, ease: [.22, 1, .36, 1] }}>
+    <div><div className="micro-label"><span className="intro-index">{index}</span> {eyebrow}</div><h2>{title}</h2><p>{description}</p></div>
+    {action && <button className="outline-action" onClick={onAction}><Plus size={16} />{action}</button>}
+  </motion.div>;
+}
 
-      <div className="section-title-row"><div><div className="eyebrow">RESUMO DO MÊS</div><h3>Seu consultório em números</h3></div><button className="text-button" onClick={() => setPage("reports")}>Ver relatórios <ArrowRight size={15} /></button></div>
-      <div className="stats-grid">
-        <StatCard icon={CalendarCheck} label="Consultas hoje" value="05" change="+2" note="vs. semana passada" accent="accent-mint" />
-        <StatCard icon={Users} label="Pacientes ativos" value="248" change="+8,4%" note="este mês" accent="accent-blue" />
-        <StatCard icon={Activity} label="Taxa de ocupação" value="86%" change="+5,2%" note="vs. mês anterior" accent="accent-gold" />
-        <StatCard icon={CircleDollarSign} label="Receita no mês" value="R$ 31.200" change="+12,8%" note="vs. novembro" accent="accent-violet" />
-      </div>
+function StatLine({ label, value, change, icon: Icon }) {
+  return <motion.div className="stat-line" whileHover={{ y: -3 }} transition={{ duration: .2 }}>
+    <div className="stat-line-icon"><Icon size={17} /></div><div className="stat-line-copy"><span>{label}</span><strong>{value}</strong><small><ArrowUpRight size={12} /> {change}</small></div>
+  </motion.div>;
+}
 
-      <div className="dashboard-grid">
-        <section className="panel revenue-panel">
-          <div className="panel-heading"><div><div className="eyebrow">DESEMPENHO</div><h3>Visão financeira</h3><p>Acompanhe a evolução do consultório.</p></div><button className="select-button">Últimos 6 meses <ChevronDown size={14} /></button></div>
-          <div className="chart-legend"><span><i className="legend-dot revenue-dot" />Receita</span><span><i className="legend-dot expense-dot" />Despesas</span><b>R$ 31.200 <small>em dezembro</small></b></div>
-          <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={revenueData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}><defs><linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#77aaa5" stopOpacity={.24} /><stop offset="100%" stopColor="#77aaa5" stopOpacity={0} /></linearGradient></defs><CartesianGrid stroke="#edf0f2" vertical={false} /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#98a2ad", fontSize: 11 }} dy={10} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "#98a2ad", fontSize: 10 }} tickFormatter={(v) => `${v / 1000}k`} /><Tooltip formatter={(v) => money(v)} contentStyle={{ border: "1px solid #edf0f2", borderRadius: 12, fontSize: 12, boxShadow: "0 8px 30px #182b3a12" }} /><Area type="monotone" dataKey="revenue" stroke="#6c9f9a" strokeWidth={2.5} fill="url(#revenueFill)" /><Area type="monotone" dataKey="expenses" stroke="#c8b18e" strokeWidth={2} fill="transparent" /></AreaChart></ResponsiveContainer></div>
-        </section>
-        <section className="panel weekly-panel">
-          <div className="panel-heading"><div><div className="eyebrow">MOVIMENTO</div><h3>Atendimentos da semana</h3><p>Volume de consultas por dia.</p></div><span className="mini-icon"><TrendingUp size={17} /></span></div>
-          <div className="weekly-total"><strong>80</strong><span>atendimentos agendados</span></div>
-          <div className="weekly-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={weeklyData} margin={{ top: 8, right: 0, left: -28, bottom: 0 }}><CartesianGrid stroke="#edf0f2" vertical={false} /><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#98a2ad", fontSize: 10 }} dy={8} /><YAxis hide /><Tooltip cursor={{ fill: "#f5f7f8" }} contentStyle={{ border: "1px solid #edf0f2", borderRadius: 10, fontSize: 12 }} /><Bar dataKey="value" fill="#8ab7b1" radius={[5, 5, 0, 0]} maxBarSize={24} /></BarChart></ResponsiveContainer></div>
-          <div className="weekly-foot"><span><i className="legend-dot revenue-dot" />Consultas previstas</span><b>+9,6% <ArrowUpRight size={13} /></b></div>
-        </section>
-      </div>
+function PatientAvatar({ patient, size = "normal" }) {
+  return <div className={"patient-avatar " + patient.tone + (size === "large" ? " avatar-large" : "")}>{patient.initials}</div>;
+}
 
-      <section className="panel appointments-panel">
-        <div className="panel-heading"><div><div className="eyebrow">14 DE DEZEMBRO</div><h3>Agenda de hoje</h3><p>Você tem 5 consultas programadas para hoje.</p></div><button className="text-button" onClick={() => setPage("agenda")}>Ver agenda completa <ArrowRight size={15} /></button></div>
-        <div className="appointment-list">{appointments.slice(0, 4).map(item => <AppointmentRow key={item.id} item={item} />)}</div>
-        <button className="view-all-button" onClick={() => setPage("agenda")}>Ver todas as consultas <ArrowRight size={15} /></button>
+function AppointmentItem({ item, index, onSelect }) {
+  return <motion.button className="appointment-item" onClick={() => onSelect(item)} initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * .07, duration: .4 }}>
+    <div className="appointment-clock"><b>{item.time}</b><span>{item.duration}</span></div>
+    <PatientAvatar patient={item} />
+    <div className="appointment-detail"><b>{item.name}</b><span>{item.procedure} <i>·</i> {item.professional}</span></div>
+    <span className={"appointment-status " + (item.status === "Em atendimento" ? "in-progress" : item.status === "Aguardando" ? "waiting" : "confirmed")}>{item.status}</span>
+    <ArrowRight className="appointment-arrow" size={16} />
+  </motion.button>;
+}
+
+function Overview({ setPage, setModal, appointments, setSelectedPatient }) {
+  const [selectedDay, setSelectedDay] = useState(0);
+  const days = ["14", "15", "16", "17", "18", "19"];
+  const todayAppointments = selectedDay === 0 ? appointments : appointments.slice().reverse();
+  return <motion.div className="page-stack" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .3 }}>
+    <section className="signature-hero">
+      <div className="hero-grain" />
+      <div className="hero-copy">
+        <div className="hero-kicker"><span /> CONSULTÓRIO · EXPERIÊNCIA CLÍNICA</div>
+        <h2>Precisão em cada detalhe.<br /><em>Cuidado em cada encontro.</em></h2>
+        <p>Bom dia, Dr. Marcelo. Seu consultório está pronto para mais um dia de bons encontros.</p>
+        <div className="hero-bottom"><span><CalendarDays size={14} /> {dateLong}</span><span className="hero-divider" /><span><i className="pulse-dot" /> Consultório em atividade</span></div>
+      </div>
+      <div className="hero-object" aria-hidden="true">
+        <div className="hero-orbit orbit-a" /><div className="hero-orbit orbit-b" /><div className="hero-orbit orbit-c" />
+        <div className="hero-disc"><span>MF</span><i>CLINICAL STUDIO</i></div>
+        <div className="hero-coordinate">PRECISION / 01</div><div className="hero-cross">✳</div>
+      </div>
+      <div className="hero-serial">01 — 06 / MF</div>
+    </section>
+
+    <div className="overview-stats">
+      <StatLine icon={CalendarCheck} label="Atendimentos hoje" value="05" change="+2 esta semana" />
+      <StatLine icon={Users} label="Pacientes ativos" value="248" change="+8,4% neste mês" />
+      <StatLine icon={Activity} label="Agenda ocupada" value="86%" change="+5,2% no mês" />
+      <StatLine icon={CircleDollarSign} label="Receita em dezembro" value="R$ 31,2 mil" change="+12,8% no mês" />
+    </div>
+
+    <div className="overview-grid">
+      <section className="agenda-feature">
+        <div className="section-head">
+          <div><div className="micro-label">SEU TEMPO, BEM CUIDADO</div><h3>Agenda do consultório<span className="heading-dot">.</span></h3></div>
+          <button className="text-action" onClick={() => setPage("agenda")}>Abrir agenda <ArrowUpRight size={15} /></button>
+        </div>
+        <div className="day-selector">{days.map((day, i) => <button key={day} className={selectedDay === i ? "day-active" : ""} onClick={() => setSelectedDay(i)}><small>{["SEG","TER","QUA","QUI","SEX","SÁB"][i]}</small><b>{day}</b>{i === 0 && <i />}</button>)}</div>
+        <div className="appointment-list">{todayAppointments.slice(0, 4).map((item, i) => <AppointmentItem key={item.id} item={item} index={i} onSelect={(a) => setSelectedPatient(a.name)} />)}</div>
+        <button className="add-slot" onClick={() => setModal("appointment")}><Plus size={15} /> Adicionar horário à agenda</button>
       </section>
-    </motion.div>
-  );
+
+      <aside className="studio-aside">
+        <section className="focus-card">
+          <div className="focus-top"><span className="micro-label">FOCO DO DIA</span><span className="focus-number">01 / 03</span></div>
+          <div className="focus-icon"><ScanFace size={22} /></div>
+          <h3>Experiência do paciente</h3>
+          <p>Pequenos detalhes constroem uma experiência de cuidado memorável.</p>
+          <div className="focus-progress"><span /></div>
+          <div className="focus-foot"><span>Retornos confirmados</span><b>72%</b></div>
+        </section>
+        <section className="mini-revenue">
+          <div className="mini-revenue-head"><div><div className="micro-label">VISÃO FINANCEIRA</div><h3>Ritmo do mês</h3></div><span><TrendingUp size={16} /></span></div>
+          <div className="mini-revenue-value">R$ 31.200 <small>+12,8%</small></div>
+          <div className="spark-bars">{revenue.map((r, i) => <div key={r.month} className={i === 5 ? "bar-current" : ""} style={{ height: (r.amount * 2.25) + "px" }}><i /><small>{r.month}</small></div>)}</div>
+          <button className="text-action" onClick={() => setPage("finance")}>Ver financeiro <ArrowUpRight size={14} /></button>
+        </section>
+      </aside>
+    </div>
+
+    <div className="bottom-note"><span><ShieldCheck size={15} /> AMBIENTE DE DEMONSTRAÇÃO</span><p>Os nomes, números e movimentações exibidos são ilustrativos. Nenhum dado clínico real está conectado.</p><span className="note-signature">MF / 2026</span></div>
+  </motion.div>;
 }
 
-function PatientsPage({ search, setModal }) {
-  const filtered = patients.filter(p => `${p.name} ${p.id} ${p.phone}`.toLowerCase().includes(search.toLowerCase()));
-  return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-    <PageHeading kicker="RELACIONAMENTO" title="Pacientes" description="Informações e histórico dos pacientes do consultório." action="Adicionar paciente" onAction={() => setModal("patient")} />
-    <div className="stats-grid compact-stats"><StatCard icon={Users} label="Total de pacientes" value="248" change="+8,4%" note="neste mês" accent="accent-blue" /><StatCard icon={UserRound} label="Novos pacientes" value="18" change="+3" note="nos últimos 30 dias" accent="accent-mint" /><StatCard icon={CalendarCheck} label="Retornos pendentes" value="12" change="-2" note="vs. mês anterior" accent="accent-gold" /></div>
-    <section className="panel table-panel"><div className="table-toolbar"><div><h3>Todos os pacientes</h3><p>Lista de cadastro e próximos atendimentos.</p></div><div className="table-actions"><button className="outline-button"><Filter size={15} /> Filtros</button><button className="outline-button"><Download size={15} /> Exportar</button></div></div>
-      <div className="table-scroll"><table><thead><tr><th>Paciente</th><th>Contato</th><th>Última visita</th><th>Próxima consulta</th><th>Status</th><th></th></tr></thead><tbody>{filtered.map(p => <tr key={p.id}><td><div className="patient-cell"><span className={`patient-avatar ${p.tone}`}>{p.initials}</span><div><b>{p.name}</b><small>{p.id}</small></div></div></td><td><span className="table-main">{p.phone}</span><small className="table-sub">{p.email}</small></td><td>{p.lastVisit}</td><td>{p.nextVisit}</td><td><span className={`status-pill ${p.status === "Ativo" ? "status-confirmed" : "status-progress"}`}>{p.status}</span></td><td><button className="subtle-icon"><MoreHorizontal size={18} /></button></td></tr>)}</tbody></table>{filtered.length === 0 && <div className="empty-state">Nenhum paciente encontrado para essa busca.</div>}</div>
-      <div className="table-footer"><span>Mostrando {filtered.length} de 248 pacientes</span><div><button disabled>Anterior</button><button className="page-number">1</button><button>2</button><button>3</button><button>Próxima</button></div></div>
+function AgendaPage({ appointments, setModal, onSelect }) {
+  const [view, setView] = useState("Semana");
+  const [day, setDay] = useState("14");
+  return <motion.div className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+    <PageIntro index="02" eyebrow="ORGANIZAÇÃO DO TEMPO" title="Agenda viva" description="Uma visão clara do ritmo da clínica e de cada encontro." action="Novo horário" onAction={() => setModal("appointment")} />
+    <div className="agenda-toolbar"><div className="agenda-period"><button><ChevronLeft size={17}/></button><b>14 — 19 de dezembro, 2026</b><button><ChevronRight size={17}/></button><span>Hoje</span></div><div className="agenda-view">{["Dia","Semana","Mês"].map(v => <button key={v} className={view === v ? "view-selected" : ""} onClick={() => setView(v)}>{v}</button>)}</div></div>
+    <section className="week-strip">{["SEG 14","TER 15","QUA 16","QUI 17","SEX 18","SÁB 19"].map((v,i) => <button key={v} className={day === v.split(" ")[1] ? "week-selected" : ""} onClick={() => setDay(v.split(" ")[1])}><small>{v.split(" ")[0]}</small><b>{v.split(" ")[1]}</b><i /></button>)}</section>
+    <section className="agenda-board">
+      <div className="board-heading"><div><div className="micro-label">SEGUNDA-FEIRA, 14 DE DEZEMBRO</div><h3>Atendimentos <span>·</span> {appointments.length} horários</h3></div><button className="outline-action"><SlidersHorizontal size={15}/> Filtrar</button></div>
+      {appointments.map((item, i) => <AppointmentItem key={item.id} item={item} index={i} onSelect={onSelect} />)}
+      <button className="add-slot board-add" onClick={() => setModal("appointment")}><Plus size={15}/> Reservar novo horário</button>
     </section>
   </motion.div>;
 }
 
-function AgendaPage({ setModal }) {
-  return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-    <PageHeading kicker="ORGANIZAÇÃO" title="Agenda" description="Acompanhe os horários e organize os atendimentos." action="Nova consulta" onAction={() => setModal("appointment")} />
-    <div className="agenda-toolbar"><div className="date-switch"><button>‹</button><strong>14 — 19 de dezembro, 2026</strong><button>›</button></div><div className="agenda-filters"><button className="outline-button"><Filter size={15} /> Filtrar</button><button className="select-button">Semana <ChevronDown size={14} /></button></div></div>
-    <section className="panel calendar-panel"><div className="calendar-days">{["SEG 14","TER 15","QUA 16","QUI 17","SEX 18","SÁB 19"].map((d,i)=><div className={i===0?"calendar-day today":"calendar-day"} key={d}><span>{d.split(" ")[0]}</span><b>{d.split(" ")[1]}</b>{i===0&&<small>HOJE</small>}</div>)}</div><div className="calendar-body"><div className="time-column">{["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"].map(t=><span key={t}>{t}</span>)}</div><div className="calendar-slots">{appointments.map((a,i)=><div className={`calendar-event event-${a.color}`} style={{top:`${i*90+10}px`,left:`${i%3*31+2}%`}} key={a.id}><b>{a.time} · {a.patient}</b><span>{a.procedure}</span></div>)}<div className="calendar-empty-note">Clique em “Nova consulta” para adicionar um horário.</div></div></div></section>
+function PatientsPage({ patients, query, onSelect, setModal }) {
+  const filtered = patients.filter(p => (p.name + p.id + p.phone + p.treatment).toLowerCase().includes(query.toLowerCase()));
+  return <motion.div className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+    <PageIntro index="03" eyebrow="RELACIONAMENTO E HISTÓRICO" title="Pessoas, não prontuários." description="Cada sorriso tem uma história. Encontre os dados e acompanhe cada jornada." action="Novo paciente" onAction={() => setModal("patient")} />
+    <div className="patient-summary"><div><span>BASE DE PACIENTES</span><b>{patients.length.toString().padStart(2,"0")}</b><small>registros nesta demonstração</small></div><div><span>EM ACOMPANHAMENTO</span><b>18</b><small>jornadas ativas</small></div><div><span>RETORNOS ESTA SEMANA</span><b>12</b><small>consultas programadas</small></div></div>
+    <div className="list-heading"><div><h3>Visão de pacientes</h3><span>{filtered.length} resultados</span></div><button className="outline-action"><Filter size={15}/> Refinar lista</button></div>
+    <div className="patient-grid">{filtered.map((p,i) => <motion.button key={p.id} className="patient-card" onClick={() => onSelect(p.name)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .06 }} whileHover={{ y: -4 }}>
+      <div className="patient-card-top"><PatientAvatar patient={p} size="large"/><span className="patient-id">{p.id}</span><MoreHorizontal size={18}/></div>
+      <h3>{p.name}</h3><p>{p.treatment}</p>
+      <div className="patient-progress"><span style={{ width: p.progress + "%" }}/></div>
+      <div className="patient-card-foot"><span>{p.status}</span><b>{p.progress}%</b></div>
+      <div className="patient-next"><CalendarDays size={14}/><span>Próximo encontro</span><b>{p.next}</b></div>
+    </motion.button>)}</div>
+    {filtered.length === 0 && <div className="empty-state">Nenhum paciente encontrado. Tente outro nome ou código.</div>}
   </motion.div>;
 }
 
-function RecordsPage() {
-  return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-    <PageHeading kicker="HISTÓRICO CLÍNICO" title="Prontuários" description="Acesse os registros e acompanhe a evolução dos tratamentos." />
-    <div className="record-layout"><section className="panel record-list"><div className="panel-heading"><div><h3>Atendimentos recentes</h3><p>Registros de exemplo para a demonstração.</p></div><button className="outline-button"><Filter size={15}/>Filtrar</button></div>{patients.slice(0,4).map((p,i)=><div className="record-item" key={p.id}><span className={`patient-avatar ${p.tone}`}>{p.initials}</span><div className="record-item-info"><b>{p.name}</b><span>{["Avaliação estética","Implante dentário","Facetas em resina","Manutenção ortodôntica"][i]}</span><small>{p.lastVisit}</small></div><button className="outline-button small-button"><Eye size={14}/> Abrir</button></div>)}</section><section className="panel record-detail"><div className="record-detail-icon"><ClipboardList size={23}/></div><div className="eyebrow">PRONTUÁRIO DIGITAL</div><h3>Histórico em um só lugar</h3><p>Registre avaliações, procedimentos, evolução clínica e orientações de cada paciente.</p><div className="record-feature"><CheckCircle2 size={16}/> Histórico de consultas</div><div className="record-feature"><CheckCircle2 size={16}/> Plano de tratamento</div><div className="record-feature"><CheckCircle2 size={16}/> Anexos e documentos</div><div className="privacy-note"><ShieldCheck size={16}/> Dados clínicos exigem acesso protegido e armazenamento seguro.</div></section></div>
+function RecordsPage({ patients, onSelect }) {
+  return <motion.div className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+    <PageIntro index="04" eyebrow="MEMÓRIA CLÍNICA" title="Histórias em evolução." description="Acompanhe cada etapa do cuidado com contexto, clareza e continuidade." />
+    <div className="records-layout"><div className="records-list"><div className="list-heading"><div><h3>Jornadas recentes</h3><span>Registros ilustrativos</span></div><button className="outline-action"><Filter size={15}/> Filtrar</button></div>
+      {patients.slice(0,4).map((p,i) => <button className="record-row" key={p.id} onClick={() => onSelect(p.name)}><PatientAvatar patient={p}/><div><b>{p.name}</b><span>{p.treatment}</span><small>Último registro · {p.last}</small></div><span className="record-step">{["AVALIAÇÃO","PLANEJAMENTO","EXECUÇÃO","RETORNO"][i]}</span><ArrowRight size={16}/></button>)}
+    </div><aside className="records-aside"><div className="record-emblem"><ClipboardList size={28}/></div><div className="micro-label">MF / CLINICAL RECORD</div><h3>O cuidado continua depois da consulta.</h3><p>Um espaço para organizar avaliações, procedimentos, imagens e evolução de cada paciente.</p><div className="record-feature"><CheckCircle2 size={15}/> Linha do tempo clínica</div><div className="record-feature"><CheckCircle2 size={15}/> Plano de tratamento</div><div className="record-feature"><CheckCircle2 size={15}/> Documentos e anexos</div><div className="record-warning"><ShieldCheck size={16}/> Prontuários reais exigem autenticação, controle de acesso e armazenamento seguro.</div></aside></div>
   </motion.div>;
 }
-
-const treatments = [
-  { name: "Implantodontia", count: 42, value: "A partir de R$ 2.500", icon: Stethoscope, tone: "mint", desc: "Planejamento e reabilitação com implantes." },
-  { name: "Facetas e lentes", count: 36, value: "A partir de R$ 850", icon: Smile, tone: "gold", desc: "Estética do sorriso e reabilitação oral." },
-  { name: "Reabilitação oral", count: 28, value: "Sob avaliação", icon: Activity, tone: "blue", desc: "Recuperação da função e harmonia do sorriso." },
-  { name: "Ortodontia", count: 54, value: "A partir de R$ 180/mês", icon: ClipboardList, tone: "violet", desc: "Acompanhamento e alinhamento dentário." },
-  { name: "Clareamento", count: 31, value: "A partir de R$ 650", icon: SparkleIcon, tone: "rose", desc: "Protocolos de clareamento supervisionado." },
-  { name: "Avaliação", count: 57, value: "Valor configurável", icon: CalendarCheck, tone: "mint", desc: "Primeira consulta e plano individual." }
-];
-function SparkleIcon({size=20}) { return <span style={{fontSize:size,lineHeight:1}}>✧</span>; }
 
 function TreatmentsPage() {
-  return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-    <PageHeading kicker="SERVIÇOS CLÍNICOS" title="Tratamentos" description="Organize os procedimentos e acompanhe os tratamentos oferecidos." action="Novo tratamento" />
-    <div className="treatment-grid">{treatments.map((t,i)=>{const Icon=t.icon;return <motion.div className="panel treatment-card" key={t.name} whileHover={{y:-4}} transition={{duration:.2}}><div className="treatment-top"><span className={`treatment-icon ${t.tone}`}>{typeof Icon==="function"&&Icon===SparkleIcon?<Icon size={22}/>:<Icon size={20}/>}</span><button className="subtle-icon"><MoreHorizontal size={18}/></button></div><h3>{t.name}</h3><p>{t.desc}</p><div className="treatment-bottom"><div><b>{t.count}</b><small>pacientes em acompanhamento</small></div><strong>{t.value}</strong></div></motion.div>})}</div>
+  return <motion.div className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+    <PageIntro index="05" eyebrow="ESPECIALIDADES E PROCEDIMENTOS" title="Técnica com identidade." description="Os principais cuidados organizados em uma experiência simples e elegante." action="Novo procedimento" />
+    <div className="treatment-grid">{treatments.map((t,i) => { const Icon=t.icon; return <motion.article key={t.title} className="treatment-tile" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .06 }} whileHover={{ y: -5 }}><div className={"treatment-symbol " + t.tone}><Icon size={22}/></div><span className="treatment-count">{String(t.count).padStart(2,"0")} <small>pacientes</small></span><h3>{t.title}</h3><p>{t.subtitle}</p><div className="treatment-tile-bottom"><span>{t.detail}</span><ArrowUpRight size={16}/></div></motion.article>; })}</div>
   </motion.div>;
 }
 
 function FinancePage() {
-  return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-    <PageHeading kicker="CONTROLE FINANCEIRO" title="Financeiro" description="Tenha clareza sobre entradas, despesas e resultados." action="Lançar movimentação" />
-    <div className="stats-grid"><StatCard icon={Wallet} label="Receita recebida" value="R$ 31.200" change="+12,8%" note="em dezembro" accent="accent-mint"/><StatCard icon={CreditCard} label="Despesas" value="R$ 14.200" change="+4,2%" note="em dezembro" positive={false} accent="accent-gold"/><StatCard icon={CircleDollarSign} label="Resultado" value="R$ 17.000" change="+18,5%" note="em dezembro" accent="accent-blue"/></div>
-    <section className="panel finance-chart-panel"><div className="panel-heading"><div><div className="eyebrow">FLUXO FINANCEIRO</div><h3>Receitas x despesas</h3><p>Comparativo mensal dos últimos seis meses.</p></div><button className="outline-button"><Download size={15}/> Exportar</button></div><div className="finance-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={revenueData} barGap={8}><CartesianGrid stroke="#edf0f2" vertical={false}/><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#98a2ad",fontSize:12}} dy={10}/><YAxis axisLine={false} tickLine={false} tick={{fill:"#98a2ad",fontSize:11}} tickFormatter={v=>`${v/1000}k`}/><Tooltip formatter={v=>money(v)} contentStyle={{border:"1px solid #edf0f2",borderRadius:12,fontSize:12}}/><Bar dataKey="revenue" name="Receita" fill="#78a9a3" radius={[5,5,0,0]}/><Bar dataKey="expenses" name="Despesas" fill="#d8c5a8" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div></section>
-  </motion.div>;
-}
-
-function InventoryPage() {
-  const items=[["Resina composta","Materiais restauradores","12 unidades","Baixo","low"],["Luvas descartáveis","Proteção","8 caixas","Normal","ok"],["Anestésico local","Anestesia","24 unidades","Normal","ok"],["Máscaras descartáveis","Proteção","5 caixas","Baixo","low"],["Fio de sutura","Cirúrgico","18 unidades","Normal","ok"]];
-  return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-    <PageHeading kicker="CONTROLE DE MATERIAIS" title="Estoque" description="Acompanhe os materiais e evite imprevistos na rotina clínica." action="Adicionar item" />
-    <div className="stats-grid compact-stats"><StatCard icon={Package} label="Itens cadastrados" value="86" change="+4" note="este mês" accent="accent-blue"/><StatCard icon={AlertCircle} label="Estoque baixo" value="02" change="Atenção" note="itens para repor" positive={false} accent="accent-gold"/><StatCard icon={CheckCircle2} label="Em estoque" value="84" change="97,6%" note="dos itens cadastrados" accent="accent-mint"/></div>
-    <section className="panel table-panel"><div className="table-toolbar"><div><h3>Materiais cadastrados</h3><p>Dados ilustrativos para estruturar o controle de estoque.</p></div><button className="outline-button"><Filter size={15}/>Filtrar</button></div><div className="table-scroll"><table><thead><tr><th>Material</th><th>Categoria</th><th>Quantidade</th><th>Situação</th><th></th></tr></thead><tbody>{items.map((it,i)=><tr key={it[0]}><td><div className="inventory-name"><span className="inventory-icon"><Package size={16}/></span><b>{it[0]}</b></div></td><td>{it[1]}</td><td>{it[2]}</td><td><span className={it[4]==="low"?"stock-low":"stock-ok"}><i/>{it[3]}</span></td><td><button className="subtle-icon"><MoreHorizontal size={18}/></button></td></tr>)}</tbody></table></div></section>
-  </motion.div>;
-}
-
-function ReportsPage() {
-  return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-    <PageHeading kicker="INTELIGÊNCIA DO NEGÓCIO" title="Relatórios" description="Indicadores para acompanhar a evolução do consultório." />
-    <div className="stats-grid"><StatCard icon={CalendarCheck} label="Consultas realizadas" value="186" change="+11,2%" note="este mês" accent="accent-mint"/><StatCard icon={Users} label="Novos pacientes" value="18" change="+3" note="vs. mês anterior" accent="accent-blue"/><StatCard icon={TrendingUp} label="Retorno de pacientes" value="72%" change="+6,1%" note="este trimestre" accent="accent-gold"/></div>
-    <div className="report-cards"><div className="panel report-highlight"><div className="eyebrow">INDICADOR EM DESTAQUE</div><h3>O cuidado contínuo faz diferença.</h3><p>O acompanhamento de retornos ajuda a manter os tratamentos no prazo e melhora a experiência dos pacientes.</p><div className="report-progress"><span style={{width:"72%"}}/></div><div className="progress-label"><b>72%</b><span>taxa de retorno</span></div></div><div className="panel report-highlight report-secondary"><div className="eyebrow">PRODUTIVIDADE</div><h3>Agenda bem aproveitada</h3><div className="big-number">86<small>%</small></div><p>Taxa média de ocupação da agenda no período.</p><button className="text-button">Ver detalhes <ArrowRight size={15}/></button></div></div>
+  return <motion.div className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+    <PageIntro index="06" eyebrow="GESTÃO COM CLAREZA" title="Saúde financeira." description="Uma leitura simples do movimento e dos resultados da clínica." action="Novo lançamento" />
+    <div className="finance-highlight"><div><div className="micro-label">RECEITA REGISTRADA · DEZEMBRO</div><strong>R$ 31.200</strong><span><ArrowUpRight size={14}/> 12,8% em relação ao mês anterior</span></div><div className="finance-orbit"><div><small>RESULTADO</small><b>R$ 17.000</b><i>após despesas</i></div></div></div>
+    <div className="finance-stats"><div><span>DESPESAS</span><b>R$ 14.200</b><small>+4,2% no mês</small></div><div><span>CONSULTAS REALIZADAS</span><b>186</b><small>+11,2% no mês</small></div><div><span>TICKET MÉDIO</span><b>R$ 167</b><small>média por atendimento</small></div></div>
+    <section className="revenue-panel"><div className="section-head"><div><div className="micro-label">EVOLUÇÃO MENSAL</div><h3>Receita ao longo do tempo<span className="heading-dot">.</span></h3></div><span className="chart-legend"><i/> Receita em milhares</span></div><div className="revenue-chart">{revenue.map((r,i)=><div className="revenue-column" key={r.month}><div className="revenue-value">{r.amount}k</div><div className={"revenue-bar" + (i===5?" current":"")} style={{height:(r.amount*7)+"px"}}/><small>{r.month}</small></div>)}</div></section>
   </motion.div>;
 }
 
 function SettingsPage() {
-  return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-    <PageHeading kicker="PERSONALIZAÇÃO" title="Configurações" description="Ajuste as informações e preferências do consultório." />
-    <div className="settings-layout"><section className="panel settings-card"><div className="settings-brand"><div className="brand-mark large"><span>MF</span><i/></div><div><h3>Dr. Marcelo Figueiredo</h3><p>Odontologia · Reabilitação oral · Estética</p></div><button className="outline-button">Editar perfil</button></div><div className="settings-row"><div><b>Dados do consultório</b><span>Nome, endereço, telefone e horários de atendimento.</span></div><ArrowRight size={17}/></div><div className="settings-row"><div><b>Equipe e permissões</b><span>Gerencie os acessos de profissionais e colaboradores.</span></div><ArrowRight size={17}/></div><div className="settings-row"><div><b>Notificações</b><span>Configure lembretes e avisos de consultas.</span></div><ArrowRight size={17}/></div><div className="settings-row"><div><b>Segurança e privacidade</b><span>Controle de acesso e proteção de dados.</span></div><ArrowRight size={17}/></div></section><aside className="panel settings-note"><ShieldCheck size={25}/><h3>Privacidade em primeiro lugar</h3><p>Antes de usar dados reais, conecte autenticação, banco de dados seguro, perfis de acesso e rotinas de backup. Informações clínicas são dados pessoais sensíveis.</p></aside></div>
+  return <motion.div className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+    <PageIntro index="07" eyebrow="IDENTIDADE E PREFERÊNCIAS" title="A clínica, do seu jeito." description="Personalize os dados e prepare o ambiente para sua equipe." />
+    <div className="settings-layout"><section className="settings-sheet"><div className="settings-brand"><BrandMark large/><div><div className="micro-label">IDENTIDADE DO CONSULTÓRIO</div><h3>Dr. Marcelo Figueiredo</h3><p>Implantodontia · Reabilitação oral · Estética</p></div><button className="outline-action">Editar identidade</button></div>{[["Dados da clínica","Endereço, contato e horários de atendimento."],["Equipe e permissões","Acesso de profissionais e colaboradores."],["Notificações","Lembretes e avisos de consultas."],["Segurança e privacidade","Acesso, auditoria e proteção de dados."]].map((item,i)=><button className="settings-row" key={item[0]}><div><b>{item[0]}</b><span>{item[1]}</span></div><ArrowRight size={17}/></button>)}</section><aside className="security-card"><ShieldCheck size={24}/><div className="micro-label">PRIVACIDADE EM PRIMEIRO LUGAR</div><h3>Confiança também faz parte do cuidado.</h3><p>Antes de usar dados reais, conecte autenticação, banco seguro, perfis de acesso, trilha de auditoria e backups em conformidade com a LGPD.</p><span>STATUS · PROTÓTIPO VISUAL</span></aside></div>
   </motion.div>;
 }
 
-function Modal({ type, onClose, onSuccess }) {
+function PatientDrawer({ patient, onClose }) {
+  if (!patient) return null;
+  return <motion.div className="drawer-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={e => { if(e.target===e.currentTarget) onClose(); }}>
+    <motion.aside className="patient-drawer" initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 60, opacity: 0 }} transition={{ duration: .32, ease: [.22,1,.36,1] }}>
+      <div className="drawer-top"><span className="micro-label">MF / PERFIL DO PACIENTE</span><button className="close-button" onClick={onClose}><X size={18}/></button></div>
+      <div className="drawer-person"><div className="drawer-avatar">{patient.initials}</div><div><h2>{patient.name}</h2><span>{patient.id} · {patient.status}</span></div></div>
+      <div className="drawer-section"><div className="micro-label">JORNADA ATUAL</div><h3>{patient.treatment}</h3><div className="drawer-progress"><span style={{width:patient.progress+"%"}}/></div><div className="drawer-progress-label"><span>Etapas concluídas</span><b>{patient.progress}%</b></div></div>
+      <div className="drawer-section"><div className="micro-label">CONTATO</div><div className="drawer-contact"><Phone size={15}/>{patient.phone}</div><div className="drawer-contact"><Mail size={15}/>{patient.email}</div></div>
+      <div className="drawer-section"><div className="micro-label">HISTÓRICO</div><div className="timeline-entry"><i/><div><b>Próximo encontro</b><span>{patient.next}</span></div></div><div className="timeline-entry"><i/><div><b>Última visita</b><span>{patient.last}</span></div></div></div>
+      <div className="drawer-disclaimer"><ShieldCheck size={16}/> Informações demonstrativas. Prontuário real ainda não conectado.</div>
+      <button className="drawer-primary" onClick={onClose}>Fechar perfil <ArrowRight size={15}/></button>
+    </motion.aside>
+  </motion.div>;
+}
+
+function Modal({ type, onClose, onSave }) {
   const isPatient = type === "patient";
-  return <motion.div className="modal-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onMouseDown={(e)=>{if(e.target===e.currentTarget)onClose();}}>
-    <motion.div className="modal-card" initial={{opacity:0,y:18,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:12,scale:.98}} transition={{duration:.2}}>
-      <div className="modal-header"><div><div className="eyebrow">{isPatient?"CADASTRO":"ORGANIZAÇÃO DA AGENDA"}</div><h3>{isPatient?"Adicionar paciente":"Nova consulta"}</h3><p>{isPatient?"Inclua os dados básicos para iniciar o cadastro.":"Preencha as informações para reservar um horário."}</p></div><button className="icon-button" onClick={onClose}><X size={19}/></button></div>
-      <form onSubmit={(e)=>{e.preventDefault();onSuccess(isPatient?"Paciente adicionado à lista de demonstração.":"Consulta adicionada à agenda de demonstração.");}}>
-        <label className="form-field"><span>{isPatient?"Nome completo":"Paciente"}</span><input required placeholder={isPatient?"Nome do paciente":"Buscar ou informar paciente"}/></label>
-        <div className="form-grid"><label className="form-field"><span>{isPatient?"Telefone":"Data"}</span><input required type={isPatient?"tel":"date"} placeholder="(00) 00000-0000" defaultValue={!isPatient?"2026-12-15":undefined}/><small>{!isPatient?"Selecione o dia da consulta.":""}</small></label><label className="form-field"><span>{isPatient?"E-mail":"Horário"}</span><input required type={isPatient?"email":"time"} placeholder={isPatient?"email@exemplo.com":""} defaultValue={!isPatient?"09:00":undefined}/></label></div>
-        {!isPatient&&<><label className="form-field"><span>Procedimento</span><select defaultValue=""><option value="" disabled>Selecione o procedimento</option><option>Avaliação</option><option>Implante dentário</option><option>Facetas e lentes</option><option>Clareamento</option><option>Retorno</option></select></label><label className="form-field"><span>Profissional</span><select defaultValue="Dr. Marcelo"><option>Dr. Marcelo</option><option>Dra. Camila</option></select></label></>}
-        <div className="modal-actions"><button type="button" className="outline-button" onClick={onClose}>Cancelar</button><button className="primary-button" type="submit"><Check size={16}/>{isPatient?"Salvar paciente":"Confirmar consulta"}</button></div>
+  return <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={e => { if(e.target===e.currentTarget) onClose(); }}>
+    <motion.div className="studio-modal" initial={{ opacity: 0, y: 22, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }} transition={{ duration: .25 }}>
+      <div className="modal-top"><div><div className="micro-label">{isPatient ? "NOVO REGISTRO" : "ORGANIZAÇÃO DA AGENDA"}</div><h2>{isPatient ? "Adicionar paciente" : "Novo atendimento"}</h2><p>{isPatient ? "Comece uma nova jornada de cuidado." : "Reserve um horário para o próximo encontro."}</p></div><button className="close-button" onClick={onClose}><X size={18}/></button></div>
+      <form onSubmit={e => { e.preventDefault(); const data = new FormData(e.currentTarget); onSave({ name: data.get("name"), phone: data.get("phone"), email: data.get("email"), time: data.get("time"), procedure: data.get("procedure"), date: data.get("date") }); }}>
+        <label className="field"><span>Nome completo</span><input name="name" required placeholder="Nome do paciente"/></label>
+        {isPatient ? <><label className="field"><span>Telefone</span><input name="phone" required placeholder="(00) 00000-0000"/></label><label className="field"><span>E-mail</span><input name="email" type="email" placeholder="email@exemplo.com"/></label></> : <><div className="field-row"><label className="field"><span>Data</span><input name="date" type="date" defaultValue="2026-12-15" required/></label><label className="field"><span>Horário</span><input name="time" type="time" defaultValue="09:00" required/></label></div><label className="field"><span>Procedimento</span><select name="procedure" defaultValue=""><option value="" disabled>Selecione o procedimento</option>{treatments.map(t=><option key={t.title}>{t.title}</option>)}</select></label></>}
+        <div className="modal-actions"><button type="button" className="cancel-button" onClick={onClose}>Cancelar</button><button type="submit" className="save-button"><Check size={16}/> {isPatient ? "Salvar paciente" : "Adicionar à agenda"}</button></div>
       </form>
     </motion.div>
   </motion.div>;
@@ -291,32 +279,53 @@ function Modal({ type, onClose, onSuccess }) {
 
 export default function App() {
   const [page, setPage] = useState("overview");
-  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
   const [modal, setModal] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState(false);
   const [toast, setToast] = useState("");
-  const title = useMemo(() => navItems.find(n=>n.id===page)?.label || "Visão geral", [page]);
-  const showToast = (message) => { setModal(null); setToast(message); window.setTimeout(()=>setToast(""),3200); };
+  const [patients, setPatients] = useState(seedPatients);
+  const [appointments, setAppointments] = useState(seedAppointments);
+  const [selectedPatient, setSelectedPatient] = useState(null);
+  const title = useMemo(() => nav.find(n => n.id === page)?.label || "Visão geral", [page]);
+  const showToast = (message) => { setToast(message); window.setTimeout(() => setToast(""), 3200); };
+  const patientForDrawer = useMemo(() => patients.find(p => p.name === selectedPatient) || (selectedPatient ? { ...seedPatients[0], name: selectedPatient } : null), [patients, selectedPatient]);
+  const saveForm = (data) => {
+    if (modal === "patient") {
+      const initials = data.name.split(" ").slice(0,2).map(x => x[0]).join("").toUpperCase();
+      setPatients(prev => [{ id: "MF-" + (1050 + prev.length), name: data.name, initials, phone: data.phone, email: data.email || "Não informado", last: "Novo cadastro", next: "A definir", status: "Novo paciente", tone: "sage", treatment: "Avaliação clínica", progress: 0 }, ...prev]);
+      setPage("patients"); showToast("Paciente adicionado à demonstração.");
+    } else {
+      const initials = data.name.split(" ").slice(0,2).map(x => x[0]).join("").toUpperCase();
+      setAppointments(prev => [...prev, { id: Date.now(), time: data.time, name: data.name, initials, procedure: data.procedure, duration: "45 min", status: "Aguardando", tone: "sage", professional: "Dr. Marcelo" }].sort((a,b)=>a.time.localeCompare(b.time)));
+      setPage("agenda"); showToast("Atendimento adicionado à agenda de demonstração.");
+    }
+    setModal(null);
+  };
+  const openPatient = (name) => {
+    const found = patients.find(p => p.name === name);
+    if (found) setSelectedPatient(found.name);
+    else setSelectedPatient(name);
+  };
   const pages = {
-    overview: <Dashboard setModal={setModal} setPage={setPage}/>,
-    agenda: <AgendaPage setModal={setModal}/>,
-    patients: <PatientsPage search={search} setModal={setModal}/>,
-    records: <RecordsPage/>,
+    overview: <Overview setPage={setPage} setModal={setModal} appointments={appointments} setSelectedPatient={openPatient}/>,
+    agenda: <AgendaPage appointments={appointments} setModal={setModal} onSelect={a => openPatient(a.name)}/>,
+    patients: <PatientsPage patients={patients} query={query} onSelect={openPatient} setModal={setModal}/>,
+    records: <RecordsPage patients={patients} onSelect={openPatient}/>,
     treatments: <TreatmentsPage/>,
     finance: <FinancePage/>,
-    inventory: <InventoryPage/>,
-    reports: <ReportsPage/>,
     settings: <SettingsPage/>
   };
-  return <div className="app-shell">
-    <Sidebar page={page} setPage={setPage} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/>
-    <main className="main-area">
-      <Topbar title={title} search={search} setSearch={setSearch} setModal={setModal} setMobileOpen={setMobileOpen} notificationsOpen={notificationsOpen} setNotificationsOpen={setNotificationsOpen}/>
-      <AnimatePresence mode="wait">{pages[page]}</AnimatePresence>
-      <footer className="app-footer"><span>© 2026 Marcelo Figueiredo Odontologia</span><span><i/> Ambiente demonstrativo · Dados fictícios</span></footer>
+  return <div className="clinical-app">
+    <Rail page={page} setPage={setPage} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/>
+    <main className="studio-main">
+      <Topbar title={title} query={query} setQuery={setQuery} onNew={() => setModal("appointment")} setMobileOpen={setMobileOpen} onNotifications={() => setNotifications(!notifications)}/>
+      <AnimatePresence mode="wait">{React.cloneElement(pages[page], { key: page })}</AnimatePresence>
+      <footer className="studio-footer"><span>© 2026 · MARCELO FIGUEIREDO ODONTOLOGIA</span><span><i/> MF CLINICAL STUDIO <b>·</b> AMBIENTE DEMONSTRATIVO</span></footer>
     </main>
-    <AnimatePresence>{modal&&<Modal type={modal} onClose={()=>setModal(null)} onSuccess={showToast}/>}</AnimatePresence>
-    <AnimatePresence>{toast&&<motion.div className="toast" initial={{opacity:0,y:15}} animate={{opacity:1,y:0}} exit={{opacity:0,y:10}}><CheckCircle2 size={18}/>{toast}</motion.div>}</AnimatePresence>
+    <AnimatePresence>{modal && <Modal type={modal} onClose={() => setModal(null)} onSave={saveForm}/>}</AnimatePresence>
+    <AnimatePresence>{selectedPatient && <PatientDrawer patient={patientForDrawer} onClose={() => setSelectedPatient(null)}/>}</AnimatePresence>
+    <AnimatePresence>{notifications && <motion.div className="notification-panel" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}><div className="notification-panel-head"><b>Central de avisos</b><button onClick={() => setNotifications(false)}><X size={16}/></button></div><div className="notification-item"><span className="notice-dot sage"/><div><b>Confirmação de consulta</b><p>Ana Clara confirmou o horário das 08:30.</p><small>Há 12 minutos</small></div></div><div className="notification-item"><span className="notice-dot sand"/><div><b>Atenção ao estoque</b><p>Resina composta próxima do limite mínimo.</p><small>Há 1 hora</small></div></div></motion.div>}</AnimatePresence>
+    <AnimatePresence>{toast && <motion.div className="studio-toast" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}><CheckCircle2 size={17}/>{toast}</motion.div>}</AnimatePresence>
   </div>;
 }
