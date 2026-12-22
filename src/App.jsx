@@ -138,11 +138,29 @@ function Overview({ setPage, setModal, appointments, setSelectedPatient }) {
         <p>Bom dia, Dr. Marcelo. Seu consultório está pronto para mais um dia de bons encontros.</p>
         <div className="hero-bottom"><span><CalendarDays size={14} /> {dateLong}</span><span className="hero-divider" /><span><i className="pulse-dot" /> Consultório em atividade</span></div>
       </div>
-      <div className="hero-object" aria-hidden="true">
+      <motion.div className="hero-object" aria-hidden="true" initial={{opacity:0,scale:.72,rotateY:-28}} animate={{opacity:1,scale:1,rotateY:0}} transition={{duration:1.15,delay:.18,ease:[.22,1,.36,1]}}>
         <div className="hero-orbit orbit-a" /><div className="hero-orbit orbit-b" /><div className="hero-orbit orbit-c" />
-        <div className="hero-disc"><span>MF</span><i>CLINICAL STUDIO</i></div>
-        <div className="hero-coordinate">PRECISION / 01</div><div className="hero-cross">✳</div>
-      </div>
+        <motion.div className="hero-tooth-stage" animate={{y:[0,-10,0],rotateZ:[-2,2,-2],rotateY:[-9,9,-9]}} transition={{duration:7,repeat:Infinity,ease:"easeInOut"}}>
+          <div className="hero-tooth-halo"/>
+          <svg className="hero-tooth-3d" viewBox="0 0 220 250" fill="none">
+            <defs>
+              <linearGradient id="toothBody" x1="43" y1="22" x2="176" y2="230" gradientUnits="userSpaceOnUse"><stop stopColor="#FFF9E9"/><stop offset=".34" stopColor="#E9DCC0"/><stop offset=".68" stopColor="#C6AA7B"/><stop offset="1" stopColor="#F6EBD3"/></linearGradient>
+              <linearGradient id="toothShade" x1="42" y1="65" x2="184" y2="160" gradientUnits="userSpaceOnUse"><stop stopColor="#FFFFFF" stopOpacity=".9"/><stop offset="1" stopColor="#A98755" stopOpacity=".25"/></linearGradient>
+              <filter id="toothShadow" x="0" y="0" width="220" height="250" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="8"/></filter>
+            </defs>
+            <ellipse cx="110" cy="226" rx="54" ry="10" fill="#071B12" opacity=".45" filter="url(#toothShadow)"/>
+            <path d="M49 31C66 15 88 24 109 31C131 23 155 15 173 33C198 58 177 102 164 132C150 165 150 221 126 226C108 230 112 165 99 163C85 161 83 224 64 226C40 228 39 169 26 133C12 95 23 55 49 31Z" fill="url(#toothBody)" stroke="#F8EBD0" strokeWidth="3"/>
+            <path d="M47 42C68 29 86 40 108 47C132 39 153 28 171 46C184 60 173 92 158 112C142 132 125 141 108 137C88 133 69 119 53 98C39 79 34 55 47 42Z" fill="url(#toothShade)" opacity=".85"/>
+            <path d="M56 50C73 40 89 52 108 57C129 50 148 39 162 53" stroke="#FFFDF4" strokeWidth="5" strokeLinecap="round" opacity=".75"/>
+            <path d="M109 59C104 91 108 119 111 150" stroke="#B69665" strokeWidth="2" opacity=".5"/>
+            <path d="M42 92C61 119 82 131 107 135C133 139 153 124 171 92" stroke="#FFF8E9" strokeWidth="2" opacity=".65"/>
+          </svg>
+          <div className="hero-tooth-caption"><span>MF</span><i>ODONTOLOGIA</i></div>
+        </motion.div>
+        <motion.div className="hero-float-chip chip-top" animate={{y:[0,-7,0],x:[0,3,0]}} transition={{duration:4.5,repeat:Infinity,ease:"easeInOut"}}><span className="chip-dot"/> PRECISÃO CLÍNICA</motion.div>
+        <motion.div className="hero-float-chip chip-bottom" animate={{y:[0,6,0],x:[0,-3,0]}} transition={{duration:5.2,repeat:Infinity,ease:"easeInOut"}}><Sparkles size={13}/> CUIDADO EM CADA DETALHE</motion.div>
+        <div className="hero-coordinate">CLINICAL DESIGN / 01</div><div className="hero-cross">✳</div>
+      </motion.div>
       <div className="hero-serial">01 — 06 / MF</div>
     </section>
 
