@@ -1,0 +1,75 @@
+/* Odontograma interativo — MF Odontologia */
+.od-page{--od-blue:#174f82;--od-teal:#159b91}
+.od-demo-tag{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #cfe7e7;background:#eff9f8;color:#16877f;border-radius:8px;font-size:8px;font-weight:800;letter-spacing:.7px;white-space:nowrap}
+.od-patient-bar{display:flex;align-items:center;gap:25px;background:#fff;border:1px solid #e2eaf1;border-radius:12px;padding:14px 17px;margin-bottom:13px;box-shadow:0 4px 14px #173e6506}
+.od-patient-id{display:flex;align-items:center;gap:11px;flex:1}
+.od-patient-avatar{width:39px;height:39px;border-radius:11px;background:#e6f0fa;color:#286b9f;display:grid;place-items:center;font:800 11px Manrope}
+.od-patient-id>div:last-child{display:flex;flex-direction:column;gap:3px}
+.od-patient-id small,.od-select-label,.od-visit-date small{font-size:7px;letter-spacing:1px;color:#8797a9;font-weight:800}
+.od-patient-id b{font:700 12px Manrope;color:#203a59}
+.od-patient-id span{font-size:8px;color:#8b9aad}
+.od-select-label{display:flex;align-items:center;gap:7px;position:relative}
+.od-select-label select{appearance:none;border:1px solid #e1e9f0;background:#f8fafc;border-radius:7px;padding:8px 27px 8px 9px;color:#3a5876;font-size:9px;max-width:170px}
+.od-select-label svg{position:absolute;right:8px;pointer-events:none}
+.od-visit-date{border-left:1px solid #e8eef3;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+.od-visit-date b{font:700 10px Manrope;color:#385572}
+.od-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.od-summary>div{background:#fff;border:1px solid #e2eaf1;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.od-summary span{font-size:7px;letter-spacing:.8px;color:#8797a9;font-weight:800}
+.od-summary b{font:800 20px Manrope;color:#203a59}
+.od-summary small{font-size:8px;color:#8b9aad}
+.od-summary .od-saved{font-size:15px;color:#159b91}.od-summary .od-pending{font-size:15px;color:#b0833f}
+.od-workspace{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.75fr);gap:13px;align-items:start}
+.od-chart-card,.od-detail-card{background:#fff;border:1px solid #e2eaf1;border-radius:12px;box-shadow:0 4px 16px #173e6507}
+.od-chart-card{padding:18px 18px 15px;min-width:0}
+.od-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
+.od-card-head h3{font:750 17px Manrope;color:#203a59;margin:5px 0 0;letter-spacing:-.4px}
+.od-card-head h3 span{color:#159b91}
+.od-reset{display:flex;align-items:center;gap:6px;border:1px solid #e2eaf1;border-radius:7px;background:#fff;color:#71859a;padding:7px 9px;font-size:8px}
+.od-reset:hover{background:#f5f9fc}
+.od-jaw-label{display:flex;align-items:center;gap:9px;margin:8px 0 7px;color:#52718e}
+.od-jaw-label span{font:800 8px Manrope;letter-spacing:1.2px}
+.od-jaw-label i{height:1px;background:#e3ebf2;flex:1}
+.od-jaw-label small{font-size:8px;color:#91a0b0}
+.od-arch{display:flex;flex-direction:column;gap:3px}
+.od-tooth-row{display:flex;justify-content:center;align-items:flex-start;gap:clamp(1px,.35vw,5px)}
+.od-tooth{width:clamp(30px,4.5vw,49px);min-width:0;border:1px solid transparent;border-radius:8px;background:transparent;padding:3px 1px 4px;display:flex;flex-direction:column;align-items:center;gap:0;color:#637b91;transition:background .15s,border .15s,transform .15s}
+.od-tooth svg{width:100%;max-width:43px;height:auto;display:block;filter:drop-shadow(0 2px 2px #294e6a0c)}
+.od-tooth span{font:700 8px Manrope;color:#71869a}
+.od-tooth:hover{background:#f1f7fb;border-color:#d9e8f1;transform:translateY(-2px)}
+.od-tooth.is-selected{background:#eaf5f7;border-color:#83c9c5;box-shadow:0 0 0 2px #159b9110}
+.od-tooth.is-selected span{color:#087e7a}
+.od-midline{display:flex;align-items:center;gap:9px;margin:11px 0 10px}
+.od-midline span{height:1px;background:#e6edf3;flex:1}
+.od-midline b{font:700 7px Manrope;letter-spacing:1px;color:#a2afbc}
+.lower-label{margin-top:5px}
+.od-legend{display:flex;flex-wrap:wrap;gap:8px 14px;border-top:1px solid #edf1f5;padding-top:12px;margin-top:15px}
+.od-legend span{display:flex;align-items:center;gap:5px;font-size:7px;color:#7d8fa2}
+.od-legend i,.od-status-options i{width:10px;height:10px;border:1px solid #cbd6df;border-radius:3px;display:inline-block;flex:none}
+.od-detail-card{padding:17px}
+.od-selected-tooth{display:flex;align-items:center;gap:11px;margin:12px 0 15px}
+.od-selected-number{width:47px;height:47px;border-radius:12px;background:linear-gradient(145deg,#e8f4f8,#e5f5f2);display:grid;place-items:center;color:#17658d;font:800 18px Manrope}
+.od-selected-tooth h3{font:800 16px Manrope;color:#203a59;margin:0 0 3px}
+.od-selected-tooth p{font-size:8px;color:#8595a7;margin:0}
+.od-detail-divider{height:1px;background:#eaf0f5;margin:13px 0}
+.od-field-title{font:750 10px Manrope;color:#385572;margin-bottom:9px}
+.od-status-options{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.od-status-options button{min-width:0;display:flex;align-items:center;gap:6px;padding:8px 7px;border:1px solid #e5ecf2;background:#fff;border-radius:7px;color:#71859a;font-size:8px;text-align:left}
+.od-status-options button span{flex:1}
+.od-status-options button svg{color:#159b91}
+.od-status-options button:hover{background:#f7fafc}
+.od-status-options button.status-choice-active{border-color:#86c9c4;background:#eff9f8;color:#176f73;font-weight:700}
+.od-note-label{display:flex;flex-direction:column;gap:7px;margin-top:15px;font-size:8px;font-weight:800;color:#5f7890}
+.od-note-label textarea{width:100%;min-height:74px;resize:vertical;border:1px solid #e1e9f0;background:#fbfdff;border-radius:7px;padding:9px;font:400 9px "DM Sans",sans-serif;color:#385572;outline:none}
+.od-note-label textarea:focus{border-color:#75b9c2;box-shadow:0 0 0 3px #159b9112}
+.od-save-button{width:100%;height:37px;margin-top:12px;border:0;border-radius:7px;background:#174f82;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:9px;font-weight:700}
+.od-save-button:hover{background:#12618c}
+.od-detail-disclaimer{display:flex;gap:6px;align-items:flex-start;font-size:7px;line-height:1.5;color:#98a5b2;margin:10px 0 0}
+.od-detail-disclaimer svg{flex:none;color:#89a6b6}
+.od-bottom-tip{display:flex;align-items:center;gap:10px;margin-top:13px;padding:11px 13px;border:1px solid #dcebed;background:#f0f8f8;border-radius:9px;color:#4e7b82}
+.od-bottom-tip>svg{flex:none;color:#159b91}
+.od-bottom-tip p{font-size:8px;line-height:1.55;margin:0;flex:1}
+.od-bottom-tip b{color:#286d76}
+.od-bottom-tip span{font:800 8px Manrope;letter-spacing:1px;color:#7e9da1}
+@media(max-width:1050px){.od-workspace{grid-template-columns:1fr}.od-detail-card{display:grid;grid-template-columns:1fr 1.2fr;column-gap:18px}.od-detail-card>.micro-label,.od-selected-tooth,.od-detail-divider{grid-column:1}.od-detail-divider{display:none}.od-field-title,.od-status-options,.od-note-label,.od-save-button,.od-detail-disclaimer{grid-column:2}.od-field-title{grid-row:1}.od-status-options{grid-row:2}.od-note-label{grid-row:3}.od-save-button{grid-row:4}.od-detail-disclaimer{grid-row:5}}
+@media(max-width:650px){.od-demo-tag{font-size:6px;padding:7px}.od-patient-bar{flex-wrap:wrap;gap:12px;padding:12px}.od-patient-id{flex-basis:100%}.od-select-label{flex:1}.od-visit-date{padding-left:12px}.od-summary{grid-template-columns:1fr 1fr;gap:7px}.od-summary>div{padding:10px}.od-summary b{font-size:17px}.od-chart-card{padding:13px 7px}.od-card-head{padding:0 5px}.od-card-head h3{font-size:14px}.od-reset{font-size:0;padding:7px}.od-reset svg{width:15px}.od-tooth{width:clamp(27px,8.4vw,43px);padding:3px 0}.od-tooth-row{gap:0}.od-tooth span{font-size:7px}.od-jaw-label{padding:0 5px}.od-jaw-label small{font-size:7px}.od-legend{gap:8px;padding-left:5px}.od-legend span{font-size:6px}.od-detail-card{display:block;padding:14px}.od-bottom-tip{align-items:flex-start}.od-bottom-tip span{display:none}}
