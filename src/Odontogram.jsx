@@ -29,7 +29,7 @@ const initial = Object.fromEntries([...upper.flat(),...lower.flat()].map(n=>[n,{
 
 function Tooth({number, status, selected, onClick, upperArch}) {
   const fill = statuses.find(s=>s.id===status)?.color || "#fff";
-  return <button type="button" className={`od-tooth ${selected?"is-selected":""} ${upperArch?"tooth-upper":"tooth-lower"} status-${status}`} onClick={onClick} aria-label={`Dente ${number}, ${statuses.find(s=>s.id===status)?.label}`}>
+  return <motion.button type="button" whileHover={{y:-5,rotateX:8,scale:1.07}} whileTap={{scale:.94}} transition={{type:"spring",stiffness:360,damping:18}} className={`od-tooth ${selected?"is-selected":""} ${upperArch?"tooth-upper":"tooth-lower"} status-${status}`} onClick={onClick} aria-label={`Dente ${number}, ${statuses.find(s=>s.id===status)?.label}`}>
     <svg viewBox="0 0 46 58" aria-hidden="true">
       <path d="M10 7 C13 1 19 3 23 5 C28 2 35 2 37 9 C41 18 35 26 33 33 C31 42 30 53 24 53 C19 53 19 43 16 35 C13 28 5 18 10 7Z" fill={fill} stroke={status==="healthy"?"#9babb8":"#ffffff"} strokeWidth="1.7"/>
       <path d="M15 12 C18 9 20 11 23 12 C27 10 30 10 32 14 C34 18 30 22 26 24 C23 26 20 24 17 22 C13 19 12 15 15 12Z" fill="none" stroke={status==="healthy"?"#c8d3dc":"#ffffff"} strokeWidth="1.2" opacity=".9"/>
@@ -41,7 +41,7 @@ function Tooth({number, status, selected, onClick, upperArch}) {
       {status==="planned" && <circle cx="23" cy="17" r="6" fill="none" stroke="#8065b1" strokeWidth="2.4" strokeDasharray="3 2"/>}
     </svg>
     <span>{number}</span>
-  </button>;
+  </motion.button>;
 }
 
 export default function Odontogram() {
@@ -59,19 +59,19 @@ export default function Odontogram() {
   </div>;
   const saveTooth=()=>{setChart(p=>({...p,[selected]:{...p[selected],note}}));setSaved(true);};
   const reset=()=>{setChart(initial);setSelected(11);setStatus("healthy");setNote("");setSaved(false);};
-  return <motion.div className="page-stack od-page" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}}>
+  return <motion.div className="page-stack od-page" initial={{opacity:0,y:24,rotateX:3}} animate={{opacity:1,y:0,rotateX:0}} exit={{opacity:0,y:-10}} transition={{duration:.55,ease:[.22,1,.36,1]}}>
     <div className="page-intro"><div><div className="micro-label"><span className="intro-index">08</span> REGISTRO ODONTOLÓGICO</div><h2>Odontograma clínico.</h2><p>Visualize, selecione e registre a condição de cada elemento dentário.</p></div><span className="od-demo-tag"><ShieldCheck size={14}/> MODO DEMONSTRAÇÃO</span></div>
     <section className="od-patient-bar">
       <div className="od-patient-id"><div className="od-patient-avatar">RA</div><div><small>PACIENTE EM ATENDIMENTO</small><b>{patient}</b><span>MF-1047 · Ficha ilustrativa</span></div></div>
       <label className="od-select-label">PACIENTE <select value={patient} onChange={e=>setPatient(e.target.value)}><option>Roberto Almeida</option><option>Ana Clara Martins</option><option>Mariana Costa</option><option>Pedro Henrique</option><option>Juliana Ribeiro</option></select><ChevronDown size={14}/></label>
       <div className="od-visit-date"><small>DATA DO REGISTRO</small><b>22 dez 2026</b></div>
     </section>
-    <div className="od-summary">
-      <div><span>DENTES REGISTRADOS</span><b>32</b><small>dentição permanente</small></div>
-      <div><span>COM ALTERAÇÕES</span><b>{String(marked).padStart(2,"0")}</b><small>neste odontograma</small></div>
-      <div><span>DENTE SELECIONADO</span><b>{selected}</b><small>{toothName(selected)}</small></div>
-      <div><span>STATUS DO REGISTRO</span><b className={saved?"od-saved":"od-pending"}>{saved?"Salvo":"Não salvo"}</b><small>{saved?"Alterações locais guardadas":"Demonstração local"}</small></div>
-    </div>
+    <motion.div className="od-summary" initial="hidden" animate="show" variants={{hidden:{opacity:0},show:{opacity:1,transition:{staggerChildren:.08}}}}>
+      <motion.div variants={{hidden:{opacity:0,y:14},show:{opacity:1,y:0}}}><span>DENTES REGISTRADOS</span><b>32</b><small>dentição permanente</small></motion.div>
+      <motion.div variants={{hidden:{opacity:0,y:14},show:{opacity:1,y:0}}}><span>COM ALTERAÇÕES</span><b>{String(marked).padStart(2,"0")}</b><small>neste odontograma</small></motion.div>
+      <motion.div variants={{hidden:{opacity:0,y:14},show:{opacity:1,y:0}}}><span>DENTE SELECIONADO</span><b>{selected}</b><small>{toothName(selected)}</small></motion.div>
+      <motion.div variants={{hidden:{opacity:0,y:14},show:{opacity:1,y:0}}}><span>STATUS DO REGISTRO</span><b className={saved?"od-saved":"od-pending"}>{saved?"Salvo":"Não salvo"}</b><small>{saved?"Alterações locais guardadas":"Demonstração local"}</small></motion.div>
+    </motion.div>
     <div className="od-workspace">
       <section className="od-chart-card">
         <div className="od-card-head"><div><div className="micro-label">DENTIÇÃO PERMANENTE · FDI</div><h3>Mapa dentário <span>·</span> 32 elementos</h3></div><button className="od-reset" onClick={reset}><RotateCcw size={14}/> Limpar marcações</button></div>
