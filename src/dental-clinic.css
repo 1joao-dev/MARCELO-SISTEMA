@@ -1,0 +1,94 @@
+/* Marcelo Figueiredo Odontologia — refinamento visual odontológico */
+:root{
+  --mf-navy:#123f6b;
+  --mf-blue:#1d639b;
+  --mf-teal:#159b91;
+  --mf-ice:#eaf5f7;
+  --mf-ink:#203a59;
+  --mf-muted:#7d8da1;
+  --mf-border:#e2eaf1;
+  --mf-surface:#ffffff;
+}
+body,.clinical-app,.studio-main{background:#f4f7fa;color:var(--mf-ink)}
+.studio-main{max-width:1900px}
+.studio-rail{background:#fff;border-right:1px solid var(--mf-border)}
+.rail-brand{padding-bottom:30px}
+.mf-mark{border-radius:13px;background:linear-gradient(145deg,#17659a,#123f6b);box-shadow:0 6px 16px #123f6b25}
+.mf-mark span{font-size:12px;letter-spacing:-.8px}
+.mf-mark i{background:#b8eee7}
+.rail-brand-name{font-size:9px;letter-spacing:1.15px;color:#183b5e}
+.rail-brand-name small{letter-spacing:2.5px;color:#8295a8}
+.rail-link{height:44px;border-radius:9px;font-size:11px}
+.rail-link.selected{background:#eaf5f7;color:#117f83}
+.rail-link.selected>i{background:var(--mf-teal)}
+.rail-group{padding-top:22px}
+.studio-topbar{background:linear-gradient(105deg,#123f6b,#1c659d);box-shadow:0 7px 20px #123f6b18}
+.studio-search{border-radius:9px}
+.new-appointment{border-radius:8px}
+.signature-hero{border-radius:15px;min-height:258px;background:
+ radial-gradient(ellipse at 86% 16%,#4a9bc0 0%,transparent 34%),
+ radial-gradient(ellipse at 68% 100%,#147d91 0%,transparent 45%),
+ linear-gradient(115deg,#123f6b 0%,#175b8c 58%,#1c729e 100%);box-shadow:0 14px 32px #174f8b1c}
+.signature-hero:before{content:"ODONTOLOGIA INTEGRADA";position:absolute;right:34px;top:22px;color:#d9f3f0a8;font:600 7px Manrope,sans-serif;letter-spacing:2.1px}
+.hero-copy h2{font-size:clamp(25px,2.4vw,32px);line-height:1.22}
+.hero-copy h2 em{color:#a9e9df}
+.hero-disc{border-color:#c4efea;background:radial-gradient(circle at 35% 25%,#ffffff25,#ffffff05 72%)}
+.hero-disc span{color:#e3faf6}
+.hero-orbit{border-color:#d6f3ee45}
+.overview-stats{gap:13px}
+.stat-line{border:1px solid var(--mf-border);border-radius:12px;background:#fff;padding:17px 14px;box-shadow:0 4px 14px #173e6508}
+.stat-line-icon{width:36px;height:36px;border-radius:11px;background:#eaf4fb;color:#246da5}
+.stat-line-copy>span{font-size:8px;letter-spacing:.15px}
+.stat-line-copy strong{font-size:19px}
+.overview-grid{gap:17px}
+.agenda-feature,.mini-revenue,.agenda-board,.records-list,.settings-sheet,.revenue-panel{border:1px solid var(--mf-border);border-radius:12px;background:#fff;box-shadow:0 4px 16px #173e6507}
+.agenda-feature{padding:21px 21px 11px}
+.section-head h3,.mini-revenue-head h3,.board-heading h3{font-family:Manrope,sans-serif;font-weight:750;letter-spacing:-.45px}
+.day-selector button{border-radius:8px}
+.appointment-item{min-height:66px}
+.appointment-item:hover{background:#f4f9fc}
+.patient-avatar{border-radius:10px}
+.appointment-status{border-radius:6px;padding:6px 8px}
+.focus-card{border:1px solid #d9e9ed;border-radius:12px;background:linear-gradient(145deg,#e8f6f5,#edf4fb)}
+.focus-icon{border-radius:10px;background:#fff}
+.focus-card h3{font-family:Manrope,sans-serif;font-weight:750}
+.mini-revenue{padding:18px}
+.page-intro h2{font-size:clamp(27px,2.7vw,34px);letter-spacing:-1.15px}
+.page-intro p{font-size:11px;line-height:1.7}
+.outline-action{border-radius:8px}
+.patient-card,.treatment-tile{border-radius:12px}
+.patient-card{padding:17px}
+.patient-card h3,.treatment-tile h3{font-family:Manrope,sans-serif;font-weight:750}
+.patient-card:hover,.treatment-tile:hover{transform:translateY(-2px)}
+.patient-next{font-size:8px}
+.patient-summary>div,.finance-stats>div{border-radius:10px}
+.records-aside{border-radius:12px}
+.record-row{min-height:75px}
+.treatment-symbol{border-radius:12px}
+.finance-highlight{border-radius:14px}
+.security-card{border-radius:12px}
+.studio-footer{padding-top:13px}
+.bottom-note{margin-top:22px}
+@media(max-width:900px){
+ .overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat-line{padding:13px 11px}
+}
+@media(max-width:620px){
+ .studio-rail{background:#123f6b}
+ .rail-link{color:#d8e8f4}
+ .rail-link.selected{background:#ffffff1c;color:#a9eee4}
+ .rail-link.selected>i{background:#a9eee4}
+ .signature-hero{min-height:250px;padding:24px 20px}
+ .signature-hero:before{right:18px;top:14px;font-size:6px}
+ .hero-object{right:-66px;opacity:.42}
+ .hero-copy{max-width:90%;z-index:2}
+ .hero-copy h2{font-size:25px}
+ .hero-copy p{max-width:260px}
+ .overview-stats{gap:7px}
+ .stat-line{border-radius:9px;padding:11px 8px}
+ .stat-line-icon{width:30px;height:30px}
+ .stat-line-copy strong{font-size:16px}
+ .agenda-feature{padding:15px 12px 9px}
+ .appointment-item{gap:7px}
+ .appointment-status{font-size:6px}
+}
