@@ -73,3 +73,35 @@
 .od-bottom-tip span{font:800 8px Manrope;letter-spacing:1px;color:#7e9da1}
 @media(max-width:1050px){.od-workspace{grid-template-columns:1fr}.od-detail-card{display:grid;grid-template-columns:1fr 1.2fr;column-gap:18px}.od-detail-card>.micro-label,.od-selected-tooth,.od-detail-divider{grid-column:1}.od-detail-divider{display:none}.od-field-title,.od-status-options,.od-note-label,.od-save-button,.od-detail-disclaimer{grid-column:2}.od-field-title{grid-row:1}.od-status-options{grid-row:2}.od-note-label{grid-row:3}.od-save-button{grid-row:4}.od-detail-disclaimer{grid-row:5}}
 @media(max-width:650px){.od-demo-tag{font-size:6px;padding:7px}.od-patient-bar{flex-wrap:wrap;gap:12px;padding:12px}.od-patient-id{flex-basis:100%}.od-select-label{flex:1}.od-visit-date{padding-left:12px}.od-summary{grid-template-columns:1fr 1fr;gap:7px}.od-summary>div{padding:10px}.od-summary b{font-size:17px}.od-chart-card{padding:13px 7px}.od-card-head{padding:0 5px}.od-card-head h3{font-size:14px}.od-reset{font-size:0;padding:7px}.od-reset svg{width:15px}.od-tooth{width:clamp(27px,8.4vw,43px);padding:3px 0}.od-tooth-row{gap:0}.od-tooth span{font-size:7px}.od-jaw-label{padding:0 5px}.od-jaw-label small{font-size:7px}.od-legend{gap:8px;padding-left:5px}.od-legend span{font-size:6px}.od-detail-card{display:block;padding:14px}.od-bottom-tip{align-items:flex-start}.od-bottom-tip span{display:none}}
+
+/* Premium 3D motion layer */
+.od-page{perspective:1400px;isolation:isolate}
+.od-page .page-intro{position:relative}
+.od-page .page-intro:after{content:"";position:absolute;width:240px;height:150px;right:8%;top:-34px;background:radial-gradient(ellipse,#68c8d51c,transparent 68%);filter:blur(8px);pointer-events:none}
+.od-demo-tag{box-shadow:0 7px 22px #159b9118;backdrop-filter:blur(12px);animation:odPulse 4s ease-in-out infinite}
+.od-patient-bar,.od-summary>div,.od-chart-card,.od-detail-card{position:relative;overflow:hidden;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.od-patient-bar{background:linear-gradient(125deg,#fff 0%,#f8fcff 62%,#eff9fa 100%);box-shadow:0 14px 35px #1d45630b,0 2px 5px #1d456308,inset 0 1px #fff}
+.od-patient-bar:before,.od-chart-card:before,.od-detail-card:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#fff,transparent);pointer-events:none}
+.od-summary>div{background:linear-gradient(145deg,#fff,#f6faff);box-shadow:0 9px 22px #193d5d0b,inset 0 1px #fff}
+.od-summary>div:after{content:"";position:absolute;width:85px;height:85px;border-radius:50%;right:-40px;bottom:-48px;background:radial-gradient(circle,#65c3c21e,transparent 70%);pointer-events:none}
+.od-summary>div:hover{transform:translateY(-4px) rotateX(3deg);box-shadow:0 17px 30px #193d5d16;border-color:#c9e2e9}
+.od-chart-card{background:linear-gradient(145deg,#fff 0%,#fbfdff 55%,#f2f9fb 100%);box-shadow:0 18px 42px #173e6510,0 3px 8px #173e6508,inset 0 1px #fff}
+.od-chart-card:hover,.od-detail-card:hover{box-shadow:0 22px 50px #173e6516,0 5px 12px #173e650a}
+.od-detail-card{background:linear-gradient(150deg,#fff 0%,#fbfdff 60%,#f1f9f9 100%);box-shadow:0 18px 42px #173e6510,inset 0 1px #fff}
+.od-tooth{perspective:500px;transform-style:preserve-3d;filter:drop-shadow(0 5px 4px #173e6510)}
+.od-tooth svg{transform:translateZ(7px);transition:filter .25s,transform .25s;filter:drop-shadow(0 5px 3px #244f6c18)}
+.od-tooth:hover svg{filter:drop-shadow(0 10px 6px #244f6c25)}
+.od-tooth.is-selected{background:linear-gradient(145deg,#e9f7f7,#dff0f4);box-shadow:0 8px 18px #159b9120,inset 0 1px #fff;transform:translateZ(12px)}
+.od-tooth.is-selected svg{filter:drop-shadow(0 8px 5px #174f8230)}
+.od-tooth span{transition:color .2s,transform .2s}
+.od-tooth:hover span{transform:translateY(2px);color:#176f82}
+.od-selected-number{box-shadow:0 9px 18px #159b9123,inset 0 1px #fff;transform:translateZ(12px);background:linear-gradient(145deg,#e4f5f7,#dceff0)}
+.od-save-button{background:linear-gradient(115deg,#174f82,#167f91 60%,#159b91);box-shadow:0 8px 18px #174f8230,inset 0 1px #ffffff40;transition:transform .2s,box-shadow .2s}
+.od-save-button:hover{transform:translateY(-2px);box-shadow:0 12px 23px #174f8238}
+.od-status-options button{transition:transform .2s,box-shadow .2s,border-color .2s}
+.od-status-options button:hover{transform:translateY(-2px);box-shadow:0 5px 12px #173e6510}
+.od-status-options button.status-choice-active{box-shadow:0 5px 13px #159b9118,inset 0 1px #fff}
+.od-bottom-tip{background:linear-gradient(100deg,#eff8f8,#f5fbfc);box-shadow:0 7px 18px #159b910a}
+@keyframes odPulse{0%,100%{box-shadow:0 7px 22px #159b9112}50%{box-shadow:0 7px 26px #159b9130}}
+@media(prefers-reduced-motion:reduce){.od-page *{animation:none!important;transition:none!important}}
+@media(max-width:650px){.od-summary>div:hover{transform:none}.od-chart-card:hover,.od-detail-card:hover{box-shadow:0 18px 42px #173e6510}}
