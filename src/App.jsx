@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import Odontogram from "./Odontogram.jsx";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, CalendarDays,
   CalendarCheck, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
@@ -14,6 +15,7 @@ const nav = [
   { id: "agenda", label: "Agenda", icon: CalendarDays },
   { id: "patients", label: "Pacientes", icon: Users },
   { id: "records", label: "Prontuários", icon: ClipboardList, group: "CUIDADO" },
+  { id: "odontogram", label: "Odontograma", icon: ScanFace },
   { id: "treatments", label: "Tratamentos", icon: Smile },
   { id: "finance", label: "Financeiro", icon: Wallet, group: "GESTÃO" },
   { id: "settings", label: "Ajustes", icon: Settings2 }
@@ -312,6 +314,7 @@ export default function App() {
     agenda: <AgendaPage appointments={appointments} setModal={setModal} onSelect={a => openPatient(a.name)}/>,
     patients: <PatientsPage patients={patients} query={query} onSelect={openPatient} setModal={setModal}/>,
     records: <RecordsPage patients={patients} onSelect={openPatient}/>,
+    odontogram: <Odontogram/>,
     treatments: <TreatmentsPage/>,
     finance: <FinancePage/>,
     settings: <SettingsPage/>
