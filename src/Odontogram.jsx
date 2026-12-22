@@ -20,16 +20,20 @@ const statuses = [
 const toothName = (n) => {
   const quadrant = Math.floor(n/10);
   const pos = n%10;
-  const kind = pos===1||pos===2 ? "Incisivo" : pos===3 ? "Canino" : pos<=5 ? "Pré-molar" : "Molar";
+  const kind = pos===1 ? "Incisivo central" : pos===2 ? "Incisivo lateral" : pos===3 ? "Canino" : pos===4 ? "Primeiro pré-molar" : pos===5 ? "Segundo pré-molar" : pos===6 ? "Primeiro molar" : pos===7 ? "Segundo molar" : "Terceiro molar";
   const arch = quadrant<=2 ? "superior" : "inferior";
   const side = quadrant===1||quadrant===4 ? "direito" : "esquerdo";
   return `${kind} ${arch} ${side}`;
+};
+const toothShortName = (n) => {
+  const pos = n%10;
+  return pos===1 ? "Inc. central" : pos===2 ? "Inc. lateral" : pos===3 ? "Canino" : pos===4 ? "1º pré-molar" : pos===5 ? "2º pré-molar" : pos===6 ? "1º molar" : pos===7 ? "2º molar" : "3º molar";
 };
 const initial = Object.fromEntries([...upper.flat(),...lower.flat()].map(n=>[n,{status:"healthy",note:""}]));
 
 function Tooth({number, status, selected, onClick, upperArch}) {
   const fill = statuses.find(s=>s.id===status)?.color || "#fff";
-  return <motion.button type="button" whileHover={{y:-5,rotateX:8,scale:1.07}} whileTap={{scale:.94}} transition={{type:"spring",stiffness:360,damping:18}} className={`od-tooth ${selected?"is-selected":""} ${upperArch?"tooth-upper":"tooth-lower"} status-${status}`} onClick={onClick} aria-label={`Dente ${number}, ${statuses.find(s=>s.id===status)?.label}`}>
+  return <motion.button type="button" whileHover={{y:-5,rotateX:8,scale:1.07}} whileTap={{scale:.94}} transition={{type:"spring",stiffness:360,damping:18}} className={`od-tooth ${selected?"is-selected":""} ${upperArch?"tooth-upper":"tooth-lower"} status-${status}`} onClick={onClick} aria-label={`Dente ${number}: ${toothName(number)}. Condição: ${statuses.find(s=>s.id===status)?.label}`} title={`Dente ${number} — ${toothName(number)}`}>
     <svg viewBox="0 0 46 58" aria-hidden="true">
       <path d="M10 7 C13 1 19 3 23 5 C28 2 35 2 37 9 C41 18 35 26 33 33 C31 42 30 53 24 53 C19 53 19 43 16 35 C13 28 5 18 10 7Z" fill={fill} stroke={status==="healthy"?"#9babb8":"#ffffff"} strokeWidth="1.7"/>
       <path d="M15 12 C18 9 20 11 23 12 C27 10 30 10 32 14 C34 18 30 22 26 24 C23 26 20 24 17 22 C13 19 12 15 15 12Z" fill="none" stroke={status==="healthy"?"#c8d3dc":"#ffffff"} strokeWidth="1.2" opacity=".9"/>
@@ -41,6 +45,7 @@ function Tooth({number, status, selected, onClick, upperArch}) {
       {status==="planned" && <circle cx="23" cy="17" r="6" fill="none" stroke="#8065b1" strokeWidth="2.4" strokeDasharray="3 2"/>}
     </svg>
     <span>{number}</span>
+    <small className="od-tooth-name">{toothShortName(number)}</small>
   </motion.button>;
 }
 
