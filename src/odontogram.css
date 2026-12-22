@@ -105,3 +105,17 @@
 @keyframes odPulse{0%,100%{box-shadow:0 7px 22px #159b9112}50%{box-shadow:0 7px 26px #159b9130}}
 @media(prefers-reduced-motion:reduce){.od-page *{animation:none!important;transition:none!important}}
 @media(max-width:650px){.od-summary>div:hover{transform:none}.od-chart-card:hover,.od-detail-card:hover{box-shadow:0 18px 42px #173e6510}}
+
+/* Identificação nominal de cada elemento dentário */
+.od-tooth{width:clamp(43px,5.1vw,57px);min-width:0;padding:4px 1px 5px;gap:1px}
+.od-tooth svg{width:78%;max-width:40px}
+.od-tooth>span{font:800 8px Manrope,sans-serif;line-height:1.1;color:#45647f}
+.od-tooth .od-tooth-name{display:block;width:100%;font:600 5.7px/1.15 "DM Sans",sans-serif;letter-spacing:-.12px;text-align:center;color:#8193a4;white-space:normal;min-height:13px;overflow-wrap:anywhere}
+.od-tooth.is-selected .od-tooth-name{color:#087e7a;font-weight:800}
+.od-tooth:hover .od-tooth-name{color:#176f82}
+@media(max-width:650px){
+ .od-tooth{width:clamp(38px,10.7vw,49px);padding:3px 0 4px}
+ .od-tooth svg{width:76%}
+ .od-tooth .od-tooth-name{font-size:5.2px;min-height:12px;letter-spacing:-.2px}
+ .od-tooth>span{font-size:7px}
+}
