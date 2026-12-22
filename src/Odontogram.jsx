@@ -31,6 +31,13 @@ const toothShortName = (n) => {
 };
 const initial = Object.fromEntries([...upper.flat(),...lower.flat()].map(n=>[n,{status:"healthy",note:""}]));
 
+function ToothMark({size=10}) {
+  return <svg className="od-tooth-mark" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6.2 3.2c2.1-1.4 4.2-.3 5.8.3 1.6-.6 3.7-1.7 5.8-.3 3.1 2 2.6 6.2 1.4 9.1-1.2 2.8-2.1 8.7-4.2 8.7-1.7 0-1.5-5.4-3-5.4s-1.3 5.4-3 5.4c-2.1 0-3-5.9-4.2-8.7C3.6 9.4 3.1 5.2 6.2 3.2Z" fill="currentColor" stroke="currentColor" strokeWidth=".6" strokeLinejoin="round"/>
+    <path d="M8 6.2c1.4-.8 2.6.1 4 .5 1.4-.4 2.6-1.3 4-.5" fill="none" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".8"/>
+  </svg>;
+}
+
 function Tooth({number, status, selected, onClick, upperArch}) {
   const fill = statuses.find(s=>s.id===status)?.color || "#fff";
   return <motion.button type="button" whileHover={{y:-5,rotateX:8,scale:1.07}} whileTap={{scale:.94}} transition={{type:"spring",stiffness:360,damping:18}} className={`od-tooth ${selected?"is-selected":""} ${upperArch?"tooth-upper":"tooth-lower"} status-${status}`} onClick={onClick} aria-label={`Dente ${number}: ${toothName(number)}. Condição: ${statuses.find(s=>s.id===status)?.label}`} title={`Dente ${number} — ${toothName(number)}`}>
@@ -45,7 +52,7 @@ function Tooth({number, status, selected, onClick, upperArch}) {
       {status==="planned" && <circle cx="23" cy="17" r="6" fill="none" stroke="#8065b1" strokeWidth="2.4" strokeDasharray="3 2"/>}
     </svg>
     <span>{number}</span>
-    <small className="od-tooth-name">{toothShortName(number)}</small>
+    <small className="od-tooth-name"><ToothMark size={8}/>{toothShortName(number)}</small>
   </motion.button>;
 }
 
@@ -89,7 +96,7 @@ export default function Odontogram() {
       </section>
       <aside className="od-detail-card">
         <div className="micro-label">ELEMENTO SELECIONADO</div>
-        <div className="od-selected-tooth"><div className="od-selected-number">{selected}</div><div><h3>Dente {selected}</h3><p>{toothName(selected)}</p></div></div>
+        <div className="od-selected-tooth"><div className="od-selected-number"><ToothMark size={23}/><span>{selected}</span></div><div><h3><ToothMark size={15}/> Dente {selected}</h3><p>{toothName(selected)}</p></div></div>
         <div className="od-detail-divider"/>
         <div className="od-field-title">Condição clínica</div>
         <div className="od-status-options">{statuses.map(s=><button type="button" key={s.id} onClick={()=>chooseStatus(s.id)} className={status===s.id?"status-choice-active":""}><i style={{background:s.color,borderColor:s.id==="healthy"?"#bdcbd6":s.color}}/><span>{s.label}</span>{status===s.id&&<Check size={14}/>}</button>)}</div>
