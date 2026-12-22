@@ -51,8 +51,8 @@ function Tooth({number, status, selected, onClick, upperArch}) {
       {status==="crown" && <path d="M12 8Q23 0 35 9L32 23Q23 29 14 22Z" fill="none" stroke="#a17e24" strokeWidth="3"/>}
       {status==="planned" && <circle cx="23" cy="17" r="6" fill="none" stroke="#8065b1" strokeWidth="2.4" strokeDasharray="3 2"/>}
     </svg>
-    <span>{number}</span>
-    <small className="od-tooth-name"><ToothMark size={8}/>{toothShortName(number)}</small>
+    <span className="od-tooth-number"><ToothMark size={10}/>{number}</span>
+    <small className="od-tooth-name">{toothShortName(number)}</small>
   </motion.button>;
 }
 
