@@ -119,3 +119,14 @@
  .od-tooth .od-tooth-name{font-size:5.2px;min-height:12px;letter-spacing:-.2px}
  .od-tooth>span{font-size:7px}
 }
+
+/* Ícone de dente junto aos nomes e ao elemento selecionado */
+.od-tooth-name{display:flex!important;align-items:center;justify-content:center;gap:2px}
+.od-tooth-mark{display:inline-block;flex:none;vertical-align:middle;color:#159b91}
+.od-tooth-name .od-tooth-mark{color:#7899aa}
+.od-tooth.is-selected .od-tooth-name .od-tooth-mark{color:#087e7a}
+.od-selected-number{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.od-selected-number .od-tooth-mark{color:#168f91}
+.od-selected-number span{font:800 11px Manrope,sans-serif;color:#17658d;line-height:1}
+.od-selected-tooth h3{display:flex;align-items:center;gap:5px}
+.od-selected-tooth h3 .od-tooth-mark{color:#159b91}
