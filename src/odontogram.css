@@ -130,3 +130,14 @@
 .od-selected-number span{font:800 11px Manrope,sans-serif;color:#17658d;line-height:1}
 .od-selected-tooth h3{display:flex;align-items:center;gap:5px}
 .od-selected-tooth h3 .od-tooth-mark{color:#159b91}
+
+/* Ícone pertence visualmente ao número do dente no mapa */
+.od-tooth .od-tooth-number{display:flex;align-items:center;justify-content:center;gap:3px;font:800 8px Manrope,sans-serif;line-height:1.2;color:#45647f}
+.od-tooth .od-tooth-number .od-tooth-mark{width:9px;height:9px;color:#159b91}
+.od-tooth.is-selected .od-tooth-number{color:#087e7a}
+.od-tooth.is-selected .od-tooth-number .od-tooth-mark{color:#087e7a}
+.od-tooth .od-tooth-name{display:block!important}
+@media(max-width:650px){
+ .od-tooth .od-tooth-number{font-size:7px;gap:2px}
+ .od-tooth .od-tooth-number .od-tooth-mark{width:8px;height:8px}
+}
