@@ -295,6 +295,12 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [page, setPage] = useState("overview");
+  const [search, setSearch] = useState("");
+  const [modal, setModal] = useState(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const title = useMemo(() => navItems.find(n=>n.id===page)?.label || "Visão geral", [page]);
   useEffect(() => {
     if (!isSupabaseConfigured) { setAuthLoading(false); return; }
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthLoading(false); });
@@ -303,12 +309,6 @@ export default function App() {
   }, []);
   if (authLoading) return <div className="auth-loading">Carregando acesso seguro...</div>;
   if (!session) return <AuthScreen />;
-  const [search, setSearch] = useState("");
-  const [modal, setModal] = useState(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [toast, setToast] = useState("");
-  const title = useMemo(() => navItems.find(n=>n.id===page)?.label || "Visão geral", [page]);
   const showToast = (message) => { setModal(null); setToast(message); window.setTimeout(()=>setToast(""),3200); };
   const pages = {
     overview: <Dashboard setModal={setModal} setPage={setPage}/>,
