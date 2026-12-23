@@ -100,7 +100,7 @@ function Sidebar({ page, setPage, mobileOpen, setMobileOpen, onLogout }) {
           <div className="profile-mini">
             <div className="avatar avatar-doctor">MF</div>
             <div><strong>Dr. Marcelo</strong><small>Administrador</small></div>
-            <MoreHorizontal size={18} className="muted-icon" />
+            <button className="sidebar-logout" onClick={onLogout} aria-label="Sair do sistema" title="Sair"><LogOut size={17}/></button>
           </div>
         </div>
       </aside>
