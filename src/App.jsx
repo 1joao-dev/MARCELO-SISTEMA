@@ -1,6 +1,12 @@
+import "@fontsource/cormorant-garamond/latin-500.css";
+import "@fontsource/cormorant-garamond/latin-500-italic.css";
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-500.css";
+import "@fontsource/dm-sans/latin-700.css";
+import {Rotate3D, Layers3, Pause, Play, Orbit} from "lucide-react";
 import React from "react";
-import { Monogram, Enamel } from "./Identity";
-import { useMemo, useState } from "react";
+import { Monogram } from "./Identity";
+import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Activity, AlertCircle, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3,
@@ -16,11 +22,12 @@ import {
 } from "recharts";
 
 const navItems = [
-  { id: "overview", label: "Visão geral", icon: LayoutDashboard, section: "PRINCIPAL" },
+  { id: "overview", label: "Sala", icon: Orbit, section: "PRINCIPAL" },
   { id: "agenda", label: "Agenda", icon: CalendarDays },
   { id: "patients", label: "Pacientes", icon: Users },
   { id: "records", label: "Prontuários", icon: ClipboardList, section: "ATENDIMENTO" },
   { id: "treatments", label: "Tratamentos", icon: Smile },
+  { id: "metrics", label: "Indicadores", icon: LayoutDashboard },
   { id: "finance", label: "Financeiro", icon: CreditCard, section: "GESTÃO" },
   { id: "inventory", label: "Estoque", icon: Package },
   { id: "reports", label: "Relatórios", icon: BarChart3 },
@@ -69,56 +76,96 @@ function Brand() {
   );
 }
 
-function Sidebar({ page, setPage, mobileOpen, setMobileOpen }) {
-  return (
-    <>
-      {mobileOpen && <button className="mobile-scrim" onClick={() => setMobileOpen(false)} aria-label="Fechar menu" />}
-      <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
-        <div className="sidebar-top"><Brand /><button aria-label="Fechar menu" className="icon-button sidebar-close" onClick={() => setMobileOpen(false)}><X size={18} /></button></div>
-        <div className="clinic-chip"><span className="online-dot" /><span>Consultório principal</span><ChevronDown size={14} /></div>
-        <nav className="nav-list">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.id}>
-                {item.section && <div className="nav-section">{item.section}</div>}
-                <button className={`nav-item ${page === item.id ? "active" : ""}`} onClick={() => { setPage(item.id); setMobileOpen(false); }}>
-                  <Icon size={18} strokeWidth={1.8} /><span>{item.label}</span>
-                  {item.id === "agenda" && <em className="nav-count">5</em>}
-                </button>
-              </div>
-            );
-          })}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="support-card">
-            <div className="support-icon"><ShieldCheck size={17} /></div>
-            <strong>Seu consultório, organizado.</strong>
-            <p>Gestão simples para cuidar melhor de cada paciente.</p>
-            <button onClick={() => {setPage("settings"); setMobileOpen(false)}}>Central de ajuda <ArrowRight size={14} /></button>
-          </div>
-          <div className="profile-mini">
-            <div className="avatar avatar-doctor">MF</div>
-            <div><strong>Dr. Marcelo</strong><small>Administrador</small></div>
-            <MoreHorizontal size={18} className="muted-icon" />
-          </div>
-        </div>
-      </aside>
-    </>
-  );
+const Sculpture=React.lazy(()=>import("./Sculpture"));
+
+function Studio({selected,select,setPage}){
+  const item=appointments[selected];
+  const parts=item.patient.split(" ");
+  const control=React.useRef({open:true,paused:false,yaw:0,tilt:0});
+  const [open,setOpen]=useState(true);
+  const [fallback,setFallback]=useState(false);
+  const [paused,setPaused]=useState(false);
+  const still=useReducedMotion();
+  function update(change){
+    Object.assign(control.current,change);
+    control.current.wake?.();
+  }
+  function choose(index){
+    if(index===selected)return;
+    update({yaw:control.current.yaw+(index>selected?1:-1)*1.8});
+    select(index);
+  }
+  return <section className="studio" aria-label="Atendimentos de hoje">
+    <article className="spotlight">
+      <div className="folio"><i/> Atendimento <b>{String(selected+1).padStart(2,"0")} / 05</b></div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={item.id} aria-live="polite" className="turn"
+          initial={{opacity:0,rotateX:-48,y:18}} animate={{opacity:1,rotateX:0,y:0}}
+          exit={{opacity:0,rotateX:42,y:-16}} transition={{duration:still?0:.26,ease:"easeOut"}}>
+          <h1>{parts.slice(0,-1).join(" ")}<em>{parts.at(-1)}</em></h1>
+          <p className="procedure">{item.procedure}</p>
+          <div className="visit"><Clock3 size={15}/>{item.time}<i/>{item.status}</div>
+        </motion.div>
+      </AnimatePresence>
+      <button className="enter" onClick={()=>setPage("records")}>Abrir prontuário <ArrowUpRight size={19}/></button>
+    </article>
+    <div className="exhibit">
+      <div className="instrument" style={{animationPlayState:paused?"paused":"running"}} aria-hidden="true">
+        <svg viewBox="0 0 500 500">
+          <circle cx="250" cy="250" r="223" fill="none" stroke="currentColor" opacity=".26"/>
+          {Array.from({length:120},(_,i)=><path key={i} d={i%10?"M250 20v4":"M250 15v13"} transform={`rotate(${i*3} 250 250)`} stroke="currentColor" opacity={i%10?.42:.95}/>)}
+          <path d="M27 250a223 223 0 0 1 112-193M473 250a223 223 0 0 1-112 193" fill="none" stroke="currentColor"/>
+          <circle cx="27" cy="250" r="3" fill="currentColor"/><circle cx="473" cy="250" r="3" fill="currentColor"/>
+        </svg>
+      </div>
+      <React.Suspense fallback={<div className="loading"><Monogram/></div>}>
+        <Sculpture control={control} setFallback={setFallback}/>
+      </React.Suspense>
+      <div className="model-tools" hidden={fallback}>
+        <button title="Girar modelo" aria-label="Girar modelo" onClick={()=>update({yaw:control.current.yaw+Math.PI/2})}><Rotate3D size={18}/></button>
+        <button onClick={()=>{update({open:!open});setOpen(!open)}}><Layers3 size={15}/>{open?"Montar implante":"Separar peças"}</button>
+        {!still&&<button aria-label={paused?"Retomar rotação":"Pausar rotação"} onClick={()=>{update({paused:!paused});setPaused(!paused)}}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>}
+      </div>
+    </div>
+    <aside className="sequence">
+      <div className="sequence-head"><h2>Agenda de hoje</h2><button onClick={()=>setPage("agenda")} aria-label="Ver agenda completa"><ArrowUpRight size={20}/></button></div>
+      {appointments.map((a,i)=><button key={a.id} className="slot" style={{"--order":i}} aria-pressed={selected===i} onClick={()=>choose(i)}>
+        <time>{a.time}</time><i>{selected===i&&<motion.b layoutId="cursor" transition={{type:"spring",stiffness:240,damping:24}}/>}</i>
+        <span>{a.patient}<small>{a.procedure}</small></span>
+      </button>)}
+    </aside>
+  </section>
 }
 
-function Topbar({ title, search, setSearch, setModal, setMobileOpen, notificationsOpen, setNotificationsOpen }) {
+function Dock({page,setPage}){
+  const [open,toggle]=useState(false);
+  const extra=navItems.slice(5);
+  const link=({id,label,icon:Icon})=><button key={id} aria-current={page===id?"page":undefined}
+    onClick={()=>{setPage(id);toggle(false)}}>
+    {page===id&&<motion.i layoutId="gold-tab" transition={{type:"spring",damping:25,stiffness:270}}/>}
+    <Icon size={19} strokeWidth={1.65}/><span>{label}</span></button>;
+  return <nav className="dock" aria-label="Navegação principal">
+    {open&&<button aria-label="Fechar menu" className="shade" onClick={()=>toggle(false)}/>}
+    <AnimatePresence>{open&&<motion.div className="extra" initial={{rotateX:-38,opacity:0,y:12}} animate={{rotateX:0,opacity:1,y:0}} exit={{opacity:0,y:8}}>{extra.map(link)}</motion.div>}</AnimatePresence>
+    <div className="rail">{navItems.slice(0,5).map(link)}
+      <button aria-expanded={open} aria-label="Mais opções" className={extra.some(a=>a.id===page)?"highlight":""} onClick={()=>toggle(!open)}>
+        {open?<X size={19}/>:<Menu size={19}/>}<span>Mais</span>
+      </button>
+    </div>
+  </nav>
+}
+
+function Topbar({ setPage, search, setSearch, setModal, notificationsOpen, setNotificationsOpen }) {
+  const [finding,find]=useState(false);
   return (
-    <header className="topbar">
-      <div className="topbar-left">
-        <button aria-label="Abrir menu" className="icon-button mobile-menu" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
-        <Monogram /><div><div className="eyebrow">GESTÃO CLÍNICA</div><h1>{title}</h1></div>
-      </div>
+    <header className="mast">
+      <button className="signature" onClick={()=>setPage("overview")}><Brand/></button>
+      <div className="almanac"><CalendarDays size={16}/>{dateLabel}</div>
       <div className="topbar-actions">
-        <label className="search-box"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar paciente..." /></label>
+        <button aria-label="Buscar pacientes" className="icon-button" onClick={()=>{find(!finding);setNotificationsOpen(false)}}><Search size={19}/></button>
+        {finding&&<div className="finder"><input autoFocus placeholder="Buscar paciente" value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(["Escape","Enter"].includes(e.key))find(false)}}/><button aria-label="Fechar busca" onClick={()=>find(false)}><X size={18}/></button></div>}
         <div className="notification-wrap">
-          <button className="icon-button notification-button" onClick={() => setNotificationsOpen(!notificationsOpen)} aria-label="Notificações"><Bell size={19} /><i /></button>
+          <button className="icon-button notification-button" onClick={() => {find(false);setNotificationsOpen(!notificationsOpen)}} aria-label="Notificações"><Bell size={19} /><i /></button>
           <AnimatePresence>
             {notificationsOpen && <motion.div className="notification-popover" initial={{ opacity: 0, y: 8, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }}>
               <div className="popover-head"><strong>Notificações</strong><span>Hoje</span></div>
@@ -163,16 +210,6 @@ function Dashboard({ setModal, setPage }) {
   const reduceMotion = useReducedMotion();
   return (
     <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .28 }}>
-      <div className="welcome-banner">
-        <div className="welcome-copy">
-          <div className="welcome-date"><CalendarDays size={15} />{dateLabel}</div>
-          <h2>Olá, <span>Dr. Marcelo</span></h2>
-          <p>Você tem <b>{appointments.length} consultas</b> na agenda de hoje.</p>
-          <button className="agenda-link" onClick={() => setPage("agenda")}>Ver agenda <ArrowRight size={15}/></button>
-        </div>
-        <Enamel />
-      </div>
-
       <div className="section-title-row"><div><div className="eyebrow">INDICADORES</div><h3>Resumo do consultório</h3></div><button className="text-button" onClick={() => setPage("reports")}>Ver relatórios <ArrowRight size={15} /></button></div>
       <div className="stats-grid">
         <StatCard icon={CalendarCheck} label="Consultas hoje" value="05" change="+2" note="vs. semana passada" accent="accent-mint" />
@@ -196,7 +233,7 @@ function Dashboard({ setModal, setPage }) {
       </div>
 
       <section className="panel appointments-panel">
-        <div className="panel-heading"><div><div className="eyebrow">14 DE DEZEMBRO</div><h3>Agenda de hoje</h3><p>Você tem 5 consultas programadas para hoje.</p></div><button className="text-button" onClick={() => setPage("agenda")}>Ver agenda completa <ArrowRight size={15} /></button></div>
+        <div className="panel-heading"><div><div className="eyebrow">{dateLabel.toUpperCase()}</div><h3>Agenda de hoje</h3><p>Você tem 5 consultas programadas para hoje.</p></div><button className="text-button" onClick={() => setPage("agenda")}>Ver agenda completa <ArrowRight size={15} /></button></div>
         <div className="appointment-list">{appointments.slice(0, 4).map(item => <AppointmentRow key={item.id} item={item} />)}</div>
         <button className="view-all-button" onClick={() => setPage("agenda")}>Ver todas as consultas <ArrowRight size={15} /></button>
       </section>
@@ -216,18 +253,55 @@ function PatientsPage({ search, setModal }) {
   </motion.div>;
 }
 
-function AgendaPage({ setModal }) {
-  return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-    <PageHeading kicker="ORGANIZAÇÃO" title="Agenda" description="Acompanhe os horários e organize os atendimentos." action="Nova consulta" onAction={() => setModal("appointment")} />
-    <div className="agenda-toolbar"><div className="date-switch"><button>‹</button><strong>14 — 19 de dezembro, 2026</strong><button>›</button></div><div className="agenda-filters"><button className="outline-button"><Filter size={15} /> Filtrar</button><button className="select-button">Semana <ChevronDown size={14} /></button></div></div>
-    <section className="panel calendar-panel"><div className="calendar-days">{["SEG 14","TER 15","QUA 16","QUI 17","SEX 18","SÁB 19"].map((d,i)=><div className={i===0?"calendar-day today":"calendar-day"} key={d}><span>{d.split(" ")[0]}</span><b>{d.split(" ")[1]}</b>{i===0&&<small>HOJE</small>}</div>)}</div><div className="calendar-body"><div className="time-column">{["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"].map(t=><span key={t}>{t}</span>)}</div><div className="calendar-slots">{appointments.map((a,i)=><div className={`calendar-event event-${a.color}`} style={{top:`${i*90+10}px`,left:`${i%3*31+2}%`}} key={a.id}><b>{a.time} · {a.patient}</b><span>{a.procedure}</span></div>)}<div className="calendar-empty-note">Clique em “Nova consulta” para adicionar um horário.</div></div></div></section>
-  </motion.div>;
+function AgendaPage({setModal,select,setPage}){
+  const [offset,move]=useState(0);
+  const dateAt=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};
+  const date=dateAt(offset);
+  const monday=offset-(date.getDay()+6)%7;
+  return <section className="page-content diary">
+    <PageHeading kicker="AGENDA" title={date.toLocaleDateString("pt-BR",{day:"numeric",month:"long"})}
+      description={date.toLocaleDateString("pt-BR",{weekday:"long",year:"numeric"})} action="Nova consulta" onAction={()=>setModal("appointment")}/>
+    <div className="week">
+      <button onClick={()=>move(offset-7)} aria-label="Semana anterior">‹</button>
+      {Array.from({length:7},(_,i)=>{
+        const n=monday+i,day=dateAt(n);
+        return <button aria-pressed={offset===n} key={n} onClick={()=>move(n)}>
+          {day.toLocaleDateString("pt-BR",{weekday:"short"}).slice(0,3)}
+          <strong>{day.getDate()}</strong>
+        </button>
+      })}
+      <button onClick={()=>move(offset+7)} aria-label="Próxima semana">›</button>
+    </div>
+    <motion.div key={offset} initial={{opacity:0,rotateX:-22}} animate={{opacity:1,rotateX:0}}>
+      {offset===0?appointments.map((item,i)=>
+        <button className="booking" key={item.id} onClick={()=>{select(i);setPage("records")}}>
+          <time>{item.time}</time>
+          <span>{item.patient}<small>{item.procedure} · {item.doctor}</small></span>
+          <small>{item.status}</small><ArrowUpRight size={18}/>
+        </button>):<div className="empty-state">Nenhuma consulta de demonstração neste dia. <button className="text-button" onClick={()=>move(0)}>Voltar para hoje</button></div>}
+    </motion.div>
+  </section>
 }
 
-function RecordsPage() {
+function RecordsPage({selected,select}) {
+  const person=patients[selected];
   return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
     <PageHeading kicker="HISTÓRICO CLÍNICO" title="Prontuários" description="Acesse os registros e acompanhe a evolução dos tratamentos." />
-    <div className="record-layout"><section className="panel record-list"><div className="panel-heading"><div><h3>Atendimentos recentes</h3><p>Registros de exemplo para a demonstração.</p></div><button className="outline-button"><Filter size={15}/>Filtrar</button></div>{patients.slice(0,4).map((p,i)=><div className="record-item" key={p.id}><span className={`patient-avatar ${p.tone}`}>{p.initials}</span><div className="record-item-info"><b>{p.name}</b><span>{["Avaliação estética","Implante dentário","Facetas em resina","Manutenção ortodôntica"][i]}</span><small>{p.lastVisit}</small></div><button className="outline-button small-button"><Eye size={14}/> Abrir</button></div>)}</section><section className="panel record-detail"><div className="record-detail-icon"><ClipboardList size={23}/></div><div className="eyebrow">PRONTUÁRIO DIGITAL</div><h3>Histórico em um só lugar</h3><p>Registre avaliações, procedimentos, evolução clínica e orientações de cada paciente.</p><div className="record-feature"><CheckCircle2 size={16}/> Histórico de consultas</div><div className="record-feature"><CheckCircle2 size={16}/> Plano de tratamento</div><div className="record-feature"><CheckCircle2 size={16}/> Anexos e documentos</div><div className="privacy-note"><ShieldCheck size={16}/> Dados clínicos exigem acesso protegido e armazenamento seguro.</div></section></div>
+    <div className="record-layout"><section className="panel record-list"><div className="panel-heading"><div><h3>Atendimentos recentes</h3><p>Registros de exemplo para a demonstração.</p></div></div>{patients.map((p,i)=>
+      <button key={p.id} className="record-item" aria-pressed={selected===i} onClick={()=>select(i)}>
+        <span className={`patient-avatar ${p.tone}`}>{p.initials}</span>
+        <span className="record-item-info"><b>{p.name}</b><span>{appointments[i].procedure}</span><small>{p.lastVisit}</small></span>
+        <ArrowRight size={16}/>
+      </button>)}</section>
+      <motion.section key={person.id} initial={{opacity:0,rotateY:25}} animate={{opacity:1,rotateY:0}} className="panel record-detail">
+        <div className="eyebrow">PRONTUÁRIO · {person.id}</div>
+        <h3>{person.name}</h3>
+        <p>{person.phone}<br/>{person.email}</p>
+        <div className="record-feature"><CalendarDays size={16}/> Última visita · {person.lastVisit}</div>
+        <div className="record-feature"><Clock3 size={16}/> {appointments[selected].time} · {appointments[selected].doctor}</div>
+        <div className="record-feature"><Stethoscope size={16}/> {appointments[selected].procedure}</div>
+        <div className="privacy-note"><ShieldCheck size={16}/> Ficha demonstrativa com dados fictícios.</div>
+      </motion.section></div>
   </motion.div>;
 }
 
@@ -288,7 +362,7 @@ function Modal({ type, onClose, onSuccess }) {
       <div className="modal-header"><div><div className="eyebrow">{isPatient?"CADASTRO":"ORGANIZAÇÃO DA AGENDA"}</div><h3>{isPatient?"Adicionar paciente":"Nova consulta"}</h3><p>{isPatient?"Inclua os dados básicos para iniciar o cadastro.":"Preencha as informações para reservar um horário."}</p></div><button className="icon-button" onClick={onClose}><X size={19}/></button></div>
       <form onSubmit={(e)=>{e.preventDefault();onSuccess(isPatient?"Paciente adicionado à lista de demonstração.":"Consulta adicionada à agenda de demonstração.");}}>
         <label className="form-field"><span>{isPatient?"Nome completo":"Paciente"}</span><input required placeholder={isPatient?"Nome do paciente":"Buscar ou informar paciente"}/></label>
-        <div className="form-grid"><label className="form-field"><span>{isPatient?"Telefone":"Data"}</span><input required type={isPatient?"tel":"date"} placeholder="(00) 00000-0000" defaultValue={!isPatient?"2026-12-15":undefined}/><small>{!isPatient?"Selecione o dia da consulta.":""}</small></label><label className="form-field"><span>{isPatient?"E-mail":"Horário"}</span><input required type={isPatient?"email":"time"} placeholder={isPatient?"email@exemplo.com":""} defaultValue={!isPatient?"09:00":undefined}/></label></div>
+        <div className="form-grid"><label className="form-field"><span>{isPatient?"Telefone":"Data"}</span><input required type={isPatient?"tel":"date"} placeholder="(00) 00000-0000" defaultValue={!isPatient?new Date().toLocaleDateString("sv-SE"):undefined}/><small>{!isPatient?"Selecione o dia da consulta.":""}</small></label><label className="form-field"><span>{isPatient?"E-mail":"Horário"}</span><input required type={isPatient?"email":"time"} placeholder={isPatient?"email@exemplo.com":""} defaultValue={!isPatient?"09:00":undefined}/></label></div>
         {!isPatient&&<><label className="form-field"><span>Procedimento</span><select defaultValue=""><option value="" disabled>Selecione o procedimento</option><option>Avaliação</option><option>Implante dentário</option><option>Facetas e lentes</option><option>Clareamento</option><option>Retorno</option></select></label><label className="form-field"><span>Profissional</span><select defaultValue="Dr. Marcelo"><option>Dr. Marcelo</option><option>Dra. Camila</option></select></label></>}
         <div className="modal-actions"><button type="button" className="outline-button" onClick={onClose}>Cancelar</button><button className="primary-button" type="submit"><Check size={16}/>{isPatient?"Salvar paciente":"Confirmar consulta"}</button></div>
       </form>
@@ -297,19 +371,28 @@ function Modal({ type, onClose, onSuccess }) {
 }
 
 export default function App() {
-  const [page, setPage] = useState("overview");
+  const [page, navigate] = useState("overview");
+  const [selected,select]=useState(1);
+  const still=useReducedMotion();
+  function setPage(id){
+    if(id!=="patients")setSearch("");
+    setNotificationsOpen(false);
+    navigate(id);
+    window.scrollTo(0,0);
+  }
   const [search, setSearch] = useState("");
   const [modal, setModal] = useState(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
+
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [toast, setToast] = useState("");
-  const title = useMemo(() => navItems.find(n=>n.id===page)?.label || "Visão geral", [page]);
+  
   const showToast = (message) => { setModal(null); setToast(message); window.setTimeout(()=>setToast(""),3200); };
   const pages = {
-    overview: <Dashboard setModal={setModal} setPage={setPage}/>,
-    agenda: <AgendaPage setModal={setModal}/>,
+    overview: <Studio selected={selected} select={select} setPage={setPage}/>,
+    metrics: <Dashboard setModal={setModal} setPage={setPage}/>,
+    agenda: <AgendaPage select={select} setPage={setPage} setModal={setModal}/>,
     patients: <PatientsPage search={search} setModal={setModal}/>,
-    records: <RecordsPage/>,
+    records: <RecordsPage selected={selected} select={select}/>,
     treatments: <TreatmentsPage/>,
     finance: <FinancePage/>,
     inventory: <InventoryPage/>,
@@ -317,12 +400,17 @@ export default function App() {
     settings: <SettingsPage/>
   };
   return <div className="app-shell">
-    <Sidebar page={page} setPage={setPage} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/>
-    <main className="main-area">
-      <Topbar title={title} search={search} setSearch={value => { setSearch(value); setPage("patients") }} setModal={setModal} setMobileOpen={setMobileOpen} notificationsOpen={notificationsOpen} setNotificationsOpen={setNotificationsOpen}/>
-      <AnimatePresence mode="wait">{pages[page]}</AnimatePresence>
-      <footer className="app-footer"><span>© 2026 Marcelo Figueiredo Odontologia</span><span><i/> Ambiente demonstrativo · Dados fictícios</span></footer>
+    <Topbar setPage={setPage} search={search} setSearch={value=>{setSearch(value);setPage("patients")}} setModal={setModal} notificationsOpen={notificationsOpen} setNotificationsOpen={setNotificationsOpen}/>
+    <main className="theatre">
+        <motion.div key={page} className="scene"
+          initial={{opacity:0,rotateY:still?0:15,z:still?0:-210,x:still?0:58}}
+          animate={{opacity:1,rotateY:0,z:0,x:0}}
+          transition={{duration:still?0:.54,ease:[.22,.72,.25,1]}}>
+          {pages[page]}
+        </motion.div>
     </main>
+    <Dock page={page} setPage={setPage}/>
+    <div className="demo">Demonstração · Dados fictícios</div>
     <AnimatePresence>{modal&&<Modal type={modal} onClose={()=>setModal(null)} onSuccess={showToast}/>}</AnimatePresence>
     <AnimatePresence>{toast&&<motion.div className="toast" initial={{opacity:0,y:15}} animate={{opacity:1,y:0}} exit={{opacity:0,y:10}}><CheckCircle2 size={18}/>{toast}</motion.div>}</AnimatePresence>
   </div>;
