@@ -12,6 +12,8 @@ import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer,
   Tooltip, XAxis, YAxis
 } from "recharts";
+import AuthScreen from "./AuthScreen";
+import { supabase, isSupabaseConfigured } from "./lib/supabase";
 
 const navItems = [
   { id: "overview", label: "Visão geral", icon: LayoutDashboard, section: "PRINCIPAL" },
