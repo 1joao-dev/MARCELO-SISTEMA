@@ -290,7 +290,17 @@ function Modal({ type, onClose, onSuccess }) {
 }
 
 export default function App() {
+  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [page, setPage] = useState("overview");
+  useEffect(() => {
+    if (!isSupabaseConfigured) { setAuthLoading(false); return; }
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthLoading(false); });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => { setSession(nextSession); setAuthLoading(false); });
+    return () => subscription.unsubscribe();
+  }, []);
+  if (authLoading) return <div className="auth-loading">Carregando acesso seguro...</div>;
+  if (!session) return <AuthScreen />;
   const [search, setSearch] = useState("");
   const [modal, setModal] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
