@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, AlertCircle, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3,
@@ -6,7 +6,7 @@ import {
   CircleDollarSign, Clock3, CreditCard, Download, Eye, FilePlus2, Filter,
   LayoutDashboard, Mail, MapPin, Menu, MoreHorizontal, Package, Phone, Plus,
   Search, Settings, ShieldCheck, Smile, Stethoscope, TrendingUp, Users, Wallet,
-  X, ClipboardList, UserRound
+  X, ClipboardList, UserRound, LogOut
 } from "lucide-react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer,
@@ -67,7 +67,7 @@ function Brand() {
   );
 }
 
-function Sidebar({ page, setPage, mobileOpen, setMobileOpen }) {
+function Sidebar({ page, setPage, mobileOpen, setMobileOpen, onLogout }) {
   return (
     <>
       {mobileOpen && <button className="mobile-scrim" onClick={() => setMobileOpen(false)} aria-label="Fechar menu" />}
@@ -310,7 +310,7 @@ export default function App() {
     settings: <SettingsPage/>
   };
   return <div className="app-shell">
-    <Sidebar page={page} setPage={setPage} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/>
+    <Sidebar page={page} setPage={setPage} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} onLogout={() => supabase.auth.signOut()}/>
     <main className="main-area">
       <Topbar title={title} search={search} setSearch={setSearch} setModal={setModal} setMobileOpen={setMobileOpen} notificationsOpen={notificationsOpen} setNotificationsOpen={setNotificationsOpen}/>
       <AnimatePresence mode="wait">{pages[page]}</AnimatePresence>
