@@ -462,23 +462,6 @@ body{background:var(--paper);overflow-x:hidden}
  .visit{font-size:9px}.enter{font-size:10px}
 }
 .model-tools[hidden]{display:none}
-.diary{max-width:1050px;margin:auto;perspective:950px}
-.week{display:grid;grid-template-columns:.55fr repeat(7,1fr) .55fr;gap:3px;padding:10px 0 24px}
-.week button,.booking{background:transparent;border:0;color:#c3bcb1;transition:.25s}
-.week button{font-size:12px;padding:12px 0;text-transform:uppercase;border-radius:18px}
-.week button strong{display:block;font:500 30px var(--serif)}
-.week button:first-child,.week button:last-child{font-size:25px}
-.week [aria-pressed=true]{background:var(--metal);color:#170e07}
-.booking{display:grid;align-items:center;width:100%;grid-template-columns:15% 1fr 25% 24px;text-align:left;padding:21px 10px;border-top:1px solid #caa05f42}
-.booking:hover,.week button:not([aria-pressed=true]):hover{background:#f8cb7810}
-.booking time,.booking svg{color:var(--gold)}
-.booking span{font-size:18px;color:#fff8ef}
-.booking small{display:block;font-size:13px;color:#b9b0a0;margin-top:4px}
-@media(max-width:680px){
- .booking{grid-template-columns:19% 1fr 20px;padding:15px 2px;font-size:13px}
- .booking>small{display:none}.booking span{font-size:15px}.booking small{font-size:11px}
- .week button{font-size:10px}.week button strong{font-size:24px}
-}
 @media(min-width:901px){
  .exhibit{justify-self:center;width:min(108%,max(400px,calc(90svh - 232px)));margin:0 8% 0 0}
  .studio{padding-bottom:145px}
@@ -494,8 +477,8 @@ body{background:var(--paper);overflow-x:hidden}
 @keyframes unfold{from{opacity:0;transform:perspective(800px) rotateY(23deg) translateX(-45px)}}
 .instrument:after{content:"";position:absolute;inset:5.3%;border-radius:50%;background:conic-gradient(transparent 85%,#ffdb88 99.8%,transparent 100%);mask:radial-gradient(closest-side,transparent 99%,black 99.6%);animation:trace 12s linear infinite;animation-play-state:inherit}
 @keyframes trace{to{transform:rotate(360deg)}}
-.scene>.diary{overflow:clip}
-.diary>div:last-child{transform-origin:center top}
+
+
 @media(min-width:681px) and (max-width:900px){.slot small{float:none}}
 @media(max-width:370px){.turn h1{font-size:9vw}.model-tools button{font-size:9px}}
 @media(max-width:680px){.turn h1{white-space:nowrap}}
@@ -503,3 +486,123 @@ body{background:var(--paper);overflow-x:hidden}
 @media(max-width:900px){.exhibit{max-width:450px}}
 @media(min-width:1101px) and (max-width:1210px){.dock button{padding:0 14px}}
 
+/* The signature stays on the mast while the pages fold beneath it. */
+.mast{position:sticky;top:0;background:linear-gradient(#100f0ff7,#100f0fe8);backdrop-filter:blur(18px)}
+.signature .metal{animation:stamp 1s cubic-bezier(.18,.75,.24,1) both,tilt 8s 1s ease-in-out infinite}
+.signature .metal:after{animation:foil 5s ease-in-out infinite}
+.signature:hover .monogram{filter:drop-shadow(0 0 9px #fcbb5366)}
+@keyframes stamp{from{transform:rotateY(-83deg) rotateZ(-12deg) scale(.65)}65%{transform:rotateY(21deg) scale(1.08)}to{transform:rotateY(0)}}
+@keyframes tilt{0%,56%,100%{transform:rotateY(0)}73%{transform:rotateY(-26deg) rotateX(11deg)}88%{transform:rotateY(14deg)}}
+@keyframes foil{0%,56%,100%{background-position:0 0}25%,30%{background-position:100% 0}}
+.fold{position:fixed;inset:0;z-index:12;overflow:hidden;pointer-events:none;animation:vanish .84s forwards}
+.fold i{position:absolute;inset:-5% 0;transform:skewX(-24deg) translateX(-160%);background:linear-gradient(90deg,transparent,#211c16 58%,#0c0b09 99.6%,#ffdc8d);animation:leaf .78s cubic-bezier(.55,.02,.22,.98) both}
+.fold i:nth-child(2){clip-path:polygon(0 0,100% 0,100% 100%,0 22%);background:linear-gradient(145deg,#100f0d 45%,#41311a 85%,#e4ba6f);animation-delay:.045s}
+.fold i:nth-child(3){background:linear-gradient(90deg,transparent 70%,#ffe1992b 99.7%,#ffe7b2);animation-delay:.08s}
+@keyframes leaf{from{transform:translateX(-175%) skewX(-24deg)}to{transform:translateX(175%) skewX(-24deg)}}
+@keyframes vanish{0%,55%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.fold{display:none}}
+/* Daily running order */
+.sequence{padding:0}
+.sequence-head button{display:flex;align-items:center;justify-content:end;gap:5px;width:auto;min-height:42px;font-size:13px}
+.sequence-head{padding-bottom:14px;margin-bottom:9px}
+.sequence h2{font-size:clamp(30px,2.7vw,44px)}
+.slot{min-height:clamp(82px,10vh,114px);grid-template-columns:55px 42px 1fr}
+.slot time{font-size:16px;color:#d3c2a8}
+.slot span{font-size:clamp(17px,1.28vw,21px);line-height:1.25}
+.slot small{margin-top:6px;font-size:14px;line-height:1.35;float:none;color:#bcb3a6}
+@media(min-width:901px){
+ .studio{grid-template-columns:27% 41% 32%;padding-top:30px}
+ .exhibit{width:min(99%,max(355px,calc(90svh - 232px)));margin-right:10%}
+ .turn h1{font-size:clamp(48px,5.65vw,102px)}
+ .sequence{padding-left:3%}
+}
+@media(min-width:901px) and (max-width:1100px){
+ .studio{grid-template-columns:28% 37% 35%}
+ .slot{grid-template-columns:48px 32px 1fr}.slot span{font-size:16px}
+ .turn h1{font-size:5.45vw}
+}
+@media(max-width:900px){
+ .studio{row-gap:70px}
+ .sequence-head{padding-bottom:12px}
+ .slot{grid-template-columns:56px 44px 1fr;min-height:88px}
+}
+@media(max-width:420px){
+ .slot{grid-template-columns:49px 36px 1fr}
+ .slot time{font-size:15px}.slot span{font-size:16px}.slot small{font-size:13px}
+ .sequence h2{font-size:29px}
+}
+@media(max-width:365px){.sequence-head button{font-size:12px}.sequence h2{font-size:26px}}
+/* Calendar and appointment ledger */
+.scene>.diary{display:grid;grid-template-columns:minmax(292px,.85fr) minmax(0,1.65fr);gap:clamp(56px,7vw,150px);max-width:1500px;margin:auto;padding-top:clamp(34px,5.6vh,82px)}
+.calendar-leaf .eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:2.4px}
+.calendar-leaf h1,.book-title h2{font:500 clamp(40px,4.4vw,76px)/1.05 var(--serif);letter-spacing:-.045em;margin:16px 0}
+.calendar-leaf h1 em{font-weight:500;color:var(--gold)}
+.day-caption,.book-title,.calendar-nav,.shift h3{display:flex;align-items:center;justify-content:space-between}
+.day-caption{font-size:16px;color:#c6bcac;border-bottom:1px solid #b6996844;padding-bottom:24px}
+.day-caption span:first-letter,.calendar-nav strong:first-letter{text-transform:uppercase}
+.diary button{color:inherit;background:none;border:0;padding:0}
+.day-caption button{border:1px solid #9a7845;border-radius:30px;color:var(--gold);font-size:13px;padding:8px 19px}
+.day-caption button:disabled{cursor:default;opacity:.6}
+.calendar-nav{margin:22px 0}
+.calendar-nav strong{font-size:16px;font-weight:500}
+.calendar-nav button,.dates button{width:100%;display:grid;place-items:center;position:relative;border-radius:50%}
+.calendar-nav button{height:42px;width:42px;border:1px solid #b6996844;color:var(--gold)}
+.dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;row-gap:6px}
+.dates span{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#c5bba8;padding-bottom:9px}
+.dates button{aspect-ratio:1;max-width:52px;font-size:16px;justify-self:center;isolation:isolate;font-variant-numeric:tabular-nums}
+.dates button.adjacent{color:#968c7d}
+.dates button[aria-current]{color:var(--gold);box-shadow:inset 0 0 0 1px #957746}
+.dates button[aria-pressed=true]{color:#1d1306;font-weight:700}
+.dates i{position:absolute;inset:1px;background:var(--metal);border-radius:50%;z-index:-1}
+.calendar-nav button:hover,.dates button:hover,.booking:hover,.day-caption button:not(:disabled):hover{background:#edc27910}
+.week-book{display:none}
+.book-title{border-bottom:1px solid #b6996844;padding-bottom:20px}
+.book-title h2{margin:0;font-size:clamp(36px,3.5vw,54px)}
+.book-title span{color:#bcb4a8;font-size:14px}
+.day-book{perspective:1200px;min-width:0}
+.day-book>div:last-child{transform-origin:top}
+.shift h3{justify-content:flex-start;gap:10px;text-transform:uppercase;letter-spacing:2px;font-size:11px;margin:32px 0 8px;color:var(--gold);font-weight:500}
+.shift .booking{width:100%;display:grid;grid-template-columns:15% 1fr 23% 22px;align-items:center;gap:10px;text-align:left;min-height:104px;padding:22px 5px;border-bottom:1px solid #baa57330;transition:background .2s}
+.booking time{font:500 clamp(22px,2.15vw,37px) var(--serif);color:var(--gold);font-variant-numeric:lining-nums}
+.booking span{font-size:clamp(17px,1.34vw,23px);line-height:1.3}
+.booking small{display:block;color:#bcb5aa;font-size:14px;line-height:1.5}
+.booking span small{margin-top:6px}
+.booking>small{justify-self:end;text-align:right;font-size:13px}
+.booking .current,.booking svg{color:var(--gold)}
+.booking svg{justify-self:end}
+.diary .empty-state{padding:40px 10px;font-size:15px;line-height:2}
+.diary .text-button{color:var(--gold);font-size:14px}
+@media(max-width:1100px){
+ .scene>.diary{gap:5vw}
+ .shift .booking{grid-template-columns:14% 1fr 23% 18px}
+ .booking small{font-size:13px}
+}
+@media(max-width:900px){
+ .scene>.diary{display:block;padding-top:34px}
+ .month-book{display:none}.week-book{display:block}
+ .calendar-leaf{position:relative}.calendar-leaf h1{font-size:clamp(35px,7.8vw,52px);margin:13px 0 6px}
+ .day-caption{padding-bottom:17px;font-size:14px}.day-caption button{position:absolute;right:0;top:0}
+ .calendar-nav{margin:15px 0 18px}
+ .dates button{min-height:42px}
+ .book-title{margin-top:34px;padding-bottom:17px}
+ .book-title h2{font-size:34px}.book-title span{font-size:13px}
+ .shift h3{margin-top:26px}
+}
+@media(max-width:600px){
+ .shift .booking{grid-template-columns:56px 1fr 18px;gap:5px 12px;padding:22px 0}
+ .booking time,.booking svg{align-self:start}
+ .booking time{line-height:1.05}
+ .booking svg{margin-top:3px}
+ .booking>small{grid-column:2;grid-row:2;justify-self:start;text-align:left;font-size:12px;margin-top:3px}
+ .booking span small{font-size:13px;line-height:1.55}
+ .dates span{font-size:10px;letter-spacing:.8px}
+ .book-title h2{font-size:30px}
+}
+/* Reserve a separate scrolling area between the header and dock. */
+.reading{height:calc(100dvh - 214px);overflow-y:auto;scrollbar-color:#66502c transparent;scrollbar-width:thin;scroll-padding:16px}
+.reading .diary{padding-bottom:28px}
+@media(min-width:901px) and (max-height:800px){.reading{height:calc(100dvh - 188px)}}
+@media(max-width:900px){.reading{height:calc(100dvh - 192px - env(safe-area-inset-bottom))}}
+@media(max-width:680px){.reading{height:calc(100dvh - 177px - env(safe-area-inset-bottom))}}
+@media(min-width:901px) and (min-height:920px){.calendar-leaf{position:sticky;top:20px;align-self:start}}
+@media(max-height:540px){.reading{height:auto;overflow:clip}.reading .diary{padding-bottom:135px}.mast{position:relative}}
