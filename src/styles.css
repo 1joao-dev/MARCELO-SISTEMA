@@ -486,7 +486,7 @@ body{background:var(--paper);overflow-x:hidden}
 @media(max-width:900px){.exhibit{max-width:450px}}
 @media(min-width:1101px) and (max-width:1210px){.dock button{padding:0 14px}}
 
-/* The signature stays on the mast while the pages fold beneath it. */
+/* Animated signature */
 .mast{position:sticky;top:0;background:linear-gradient(#100f0ff7,#100f0fe8);backdrop-filter:blur(18px)}
 .signature .metal{animation:stamp 1s cubic-bezier(.18,.75,.24,1) both,tilt 8s 1s ease-in-out infinite}
 .signature .metal:after{animation:foil 5s ease-in-out infinite}
@@ -494,13 +494,6 @@ body{background:var(--paper);overflow-x:hidden}
 @keyframes stamp{from{transform:rotateY(-83deg) rotateZ(-12deg) scale(.65)}65%{transform:rotateY(21deg) scale(1.08)}to{transform:rotateY(0)}}
 @keyframes tilt{0%,56%,100%{transform:rotateY(0)}73%{transform:rotateY(-26deg) rotateX(11deg)}88%{transform:rotateY(14deg)}}
 @keyframes foil{0%,56%,100%{background-position:0 0}25%,30%{background-position:100% 0}}
-.fold{position:fixed;inset:0;z-index:12;overflow:hidden;pointer-events:none;animation:vanish .84s forwards}
-.fold i{position:absolute;inset:-5% 0;transform:skewX(-24deg) translateX(-160%);background:linear-gradient(90deg,transparent,#211c16 58%,#0c0b09 99.6%,#ffdc8d);animation:leaf .78s cubic-bezier(.55,.02,.22,.98) both}
-.fold i:nth-child(2){clip-path:polygon(0 0,100% 0,100% 100%,0 22%);background:linear-gradient(145deg,#100f0d 45%,#41311a 85%,#e4ba6f);animation-delay:.045s}
-.fold i:nth-child(3){background:linear-gradient(90deg,transparent 70%,#ffe1992b 99.7%,#ffe7b2);animation-delay:.08s}
-@keyframes leaf{from{transform:translateX(-175%) skewX(-24deg)}to{transform:translateX(175%) skewX(-24deg)}}
-@keyframes vanish{0%,55%{opacity:1}100%{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){.fold{display:none}}
 /* Daily running order */
 .sequence{padding:0}
 .sequence-head button{display:flex;align-items:center;justify-content:end;gap:5px;width:auto;min-height:42px;font-size:13px}
@@ -606,3 +599,37 @@ body{background:var(--paper);overflow-x:hidden}
 @media(max-width:680px){.reading{height:calc(100dvh - 177px - env(safe-area-inset-bottom))}}
 @media(min-width:901px) and (min-height:920px){.calendar-leaf{position:sticky;top:20px;align-self:start}}
 @media(max-height:540px){.reading{height:auto;overflow:clip}.reading .diary{padding-bottom:135px}.mast{position:relative}}
+
+/* A single clock drives the blackout, the implant and the reflected light. */
+.implant-cut{
+  position:fixed;inset:0;z-index:200;isolation:isolate;overflow:hidden;
+  display:grid;place-items:center;touch-action:none;cursor:progress;
+}
+.cut-backdrop{
+  position:absolute;inset:0;opacity:var(--cover);
+  background:radial-gradient(ellipse 43% 70% at center,#38291b 0%,#19140f 41%,#0c0b0b 78%,#090909 100%);
+}
+.cut-stage{
+  position:relative;width:clamp(236px,48vmin,460px);aspect-ratio:1;
+  display:grid;place-items:center;opacity:var(--presence);
+  transform:scale(var(--zoom));will-change:transform,opacity;
+}
+.cut-model{
+  position:absolute;height:78%;aspect-ratio:192/308;
+  background-size:800% 400%;background-position:var(--col) var(--row);
+  filter:drop-shadow(0 16px 14px #05030299);
+}
+.cut-orbit{
+  position:absolute;inset:5%;border-radius:50%;
+  background:conic-gradient(from 60deg,transparent 7%,#b4803544 37%,#ffe2a5 58%,transparent 58.7%);
+  mask:radial-gradient(closest-side,transparent calc(100% - 1.6px),#000 calc(100% - 1px));
+  transform:rotate(calc(320deg * var(--sweep)));
+}
+.cut-orbit.echo{inset:1%;opacity:.65;transform:rotate(calc(170deg - 230deg * var(--sweep)))}
+.cut-glint{
+  position:absolute;top:42%;left:-22%;width:144%;height:12%;
+  background:radial-gradient(ellipse closest-side,#ffedb2cc,transparent 80%);
+  transform:rotate(5deg);opacity:var(--light);mix-blend-mode:screen;
+}
+.cut-glint:before,.cut-glint:after{content:"";position:absolute;inset:48% 0;background:linear-gradient(90deg,transparent,#ffe4a4,white,#ffe4a4,transparent)}
+.cut-glint:after{inset:-60% 38%;background:radial-gradient(closest-side,#fff6d9,#ffbd4c40 30%,transparent)}
