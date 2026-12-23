@@ -1,5 +1,7 @@
+import React from "react";
+import { Monogram, Enamel } from "./Identity";
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Activity, AlertCircle, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3,
   Bell, CalendarCheck, CalendarDays, Check, CheckCircle2, ChevronDown,
@@ -61,8 +63,8 @@ const dateLabel = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-di
 function Brand() {
   return (
     <div className="brand">
-      <div className="brand-mark"><span>MF</span><i /></div>
-      <div className="brand-copy"><strong>MARCELO FIGUEIREDO</strong><small>ODONTOLOGIA</small></div>
+      <Monogram />
+      <div className="brand-copy"><span>DR. MARCELO</span><strong>FIGUEIREDO</strong><small>ODONTOLOGIA</small></div>
     </div>
   );
 }
@@ -72,7 +74,7 @@ function Sidebar({ page, setPage, mobileOpen, setMobileOpen }) {
     <>
       {mobileOpen && <button className="mobile-scrim" onClick={() => setMobileOpen(false)} aria-label="Fechar menu" />}
       <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
-        <div className="sidebar-top"><Brand /><button className="icon-button sidebar-close" onClick={() => setMobileOpen(false)}><X size={18} /></button></div>
+        <div className="sidebar-top"><Brand /><button aria-label="Fechar menu" className="icon-button sidebar-close" onClick={() => setMobileOpen(false)}><X size={18} /></button></div>
         <div className="clinic-chip"><span className="online-dot" /><span>Consultório principal</span><ChevronDown size={14} /></div>
         <nav className="nav-list">
           {navItems.map((item) => {
@@ -93,7 +95,7 @@ function Sidebar({ page, setPage, mobileOpen, setMobileOpen }) {
             <div className="support-icon"><ShieldCheck size={17} /></div>
             <strong>Seu consultório, organizado.</strong>
             <p>Gestão simples para cuidar melhor de cada paciente.</p>
-            <button onClick={() => setPage("settings")}>Central de ajuda <ArrowRight size={14} /></button>
+            <button onClick={() => {setPage("settings"); setMobileOpen(false)}}>Central de ajuda <ArrowRight size={14} /></button>
           </div>
           <div className="profile-mini">
             <div className="avatar avatar-doctor">MF</div>
@@ -110,11 +112,11 @@ function Topbar({ title, search, setSearch, setModal, setMobileOpen, notificatio
   return (
     <header className="topbar">
       <div className="topbar-left">
-        <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
-        <div><div className="eyebrow">ESPAÇO DE GESTÃO</div><h1>{title}</h1></div>
+        <button aria-label="Abrir menu" className="icon-button mobile-menu" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
+        <Monogram /><div><div className="eyebrow">GESTÃO CLÍNICA</div><h1>{title}</h1></div>
       </div>
       <div className="topbar-actions">
-        <label className="search-box"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar paciente, consulta..." /><kbd>⌘ K</kbd></label>
+        <label className="search-box"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar paciente..." /></label>
         <div className="notification-wrap">
           <button className="icon-button notification-button" onClick={() => setNotificationsOpen(!notificationsOpen)} aria-label="Notificações"><Bell size={19} /><i /></button>
           <AnimatePresence>
@@ -125,7 +127,7 @@ function Topbar({ title, search, setSearch, setModal, setMobileOpen, notificatio
             </motion.div>}
           </AnimatePresence>
         </div>
-        <button className="top-add-button" onClick={() => setModal("appointment")}><Plus size={17} /> Nova consulta</button>
+        <button aria-label="Nova consulta" className="top-add-button" onClick={() => setModal("appointment")}><Plus size={17} /> Nova consulta</button>
       </div>
     </header>
   );
@@ -138,8 +140,7 @@ function PageHeading({ kicker, title, description, action, onAction }) {
 function StatCard({ icon: Icon, label, value, change, positive = true, note, accent }) {
   return (
     <motion.div className="stat-card" whileHover={{ y: -4 }} transition={{ duration: .2 }}>
-      <div className="stat-top"><span className={`stat-icon ${accent}`}><Icon size={19} /></span><button className="subtle-icon"><MoreHorizontal size={18} /></button></div>
-      <div className="stat-label">{label}</div>
+      <div className="stat-top"><span className={`stat-icon ${accent}`}><Icon size={19} /></span><div className="stat-label">{label}</div></div>
       <div className="stat-value">{value}</div>
       <div className="stat-foot"><span className={positive ? "trend-up" : "trend-down"}>{positive ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{change}</span><span>{note}</span></div>
     </motion.div>
@@ -159,15 +160,20 @@ function AppointmentRow({ item }) {
 }
 
 function Dashboard({ setModal, setPage }) {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .28 }}>
       <div className="welcome-banner">
-        <div className="welcome-copy"><span className="welcome-tag"><span /> PAINEL DO CONSULTÓRIO</span><h2>Olá, Dr. Marcelo <span>✦</span></h2><p>Uma visão clara do seu dia para você focar no que realmente importa: seus pacientes.</p><div className="welcome-date"><CalendarDays size={15} />{dateLabel}</div></div>
-        <div className="welcome-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="tooth-mark"><Smile size={78} strokeWidth={1.1} /></div><span className="art-spark spark-one">✦</span><span className="art-spark spark-two">✧</span></div>
-        <div className="welcome-watermark">MF</div>
+        <div className="welcome-copy">
+          <div className="welcome-date"><CalendarDays size={15} />{dateLabel}</div>
+          <h2>Olá, <span>Dr. Marcelo</span></h2>
+          <p>Você tem <b>{appointments.length} consultas</b> na agenda de hoje.</p>
+          <button className="agenda-link" onClick={() => setPage("agenda")}>Ver agenda <ArrowRight size={15}/></button>
+        </div>
+        <Enamel />
       </div>
 
-      <div className="section-title-row"><div><div className="eyebrow">RESUMO DO MÊS</div><h3>Seu consultório em números</h3></div><button className="text-button" onClick={() => setPage("reports")}>Ver relatórios <ArrowRight size={15} /></button></div>
+      <div className="section-title-row"><div><div className="eyebrow">INDICADORES</div><h3>Resumo do consultório</h3></div><button className="text-button" onClick={() => setPage("reports")}>Ver relatórios <ArrowRight size={15} /></button></div>
       <div className="stats-grid">
         <StatCard icon={CalendarCheck} label="Consultas hoje" value="05" change="+2" note="vs. semana passada" accent="accent-mint" />
         <StatCard icon={Users} label="Pacientes ativos" value="248" change="+8,4%" note="este mês" accent="accent-blue" />
@@ -179,12 +185,12 @@ function Dashboard({ setModal, setPage }) {
         <section className="panel revenue-panel">
           <div className="panel-heading"><div><div className="eyebrow">DESEMPENHO</div><h3>Visão financeira</h3><p>Acompanhe a evolução do consultório.</p></div><button className="select-button">Últimos 6 meses <ChevronDown size={14} /></button></div>
           <div className="chart-legend"><span><i className="legend-dot revenue-dot" />Receita</span><span><i className="legend-dot expense-dot" />Despesas</span><b>R$ 31.200 <small>em dezembro</small></b></div>
-          <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={revenueData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}><defs><linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#77aaa5" stopOpacity={.24} /><stop offset="100%" stopColor="#77aaa5" stopOpacity={0} /></linearGradient></defs><CartesianGrid stroke="#edf0f2" vertical={false} /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#98a2ad", fontSize: 11 }} dy={10} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "#98a2ad", fontSize: 10 }} tickFormatter={(v) => `${v / 1000}k`} /><Tooltip formatter={(v) => money(v)} contentStyle={{ border: "1px solid #edf0f2", borderRadius: 12, fontSize: 12, boxShadow: "0 8px 30px #182b3a12" }} /><Area type="monotone" dataKey="revenue" stroke="#6c9f9a" strokeWidth={2.5} fill="url(#revenueFill)" /><Area type="monotone" dataKey="expenses" stroke="#c8b18e" strokeWidth={2} fill="transparent" /></AreaChart></ResponsiveContainer></div>
+          <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={revenueData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}><defs><linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#efbc60" stopOpacity={.24} /><stop offset="100%" stopColor="#efbc60" stopOpacity={0} /></linearGradient></defs><CartesianGrid stroke="#353430" vertical={false} /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#bcb6ad", fontSize: 11 }} dy={10} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "#bcb6ad", fontSize: 10 }} tickFormatter={(v) => `${v / 1000}k`} /><Tooltip itemStyle={{color:"#fff"}} formatter={(v) => money(v)} contentStyle={{background:"#1c1b19", border: "1px solid #353430", borderRadius: 12, fontSize: 12, boxShadow: "0 8px 30px #182b3a12" }} /><Area isAnimationActive={!reduceMotion} type="monotone" dataKey="revenue" name="Receita" stroke="#f3c46c" strokeWidth={2.5} fill="url(#revenueFill)" /><Area isAnimationActive={!reduceMotion} type="monotone" dataKey="expenses" name="Despesas" stroke="#b2a797" strokeWidth={2} fill="transparent" /></AreaChart></ResponsiveContainer></div>
         </section>
         <section className="panel weekly-panel">
           <div className="panel-heading"><div><div className="eyebrow">MOVIMENTO</div><h3>Atendimentos da semana</h3><p>Volume de consultas por dia.</p></div><span className="mini-icon"><TrendingUp size={17} /></span></div>
           <div className="weekly-total"><strong>80</strong><span>atendimentos agendados</span></div>
-          <div className="weekly-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={weeklyData} margin={{ top: 8, right: 0, left: -28, bottom: 0 }}><CartesianGrid stroke="#edf0f2" vertical={false} /><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#98a2ad", fontSize: 10 }} dy={8} /><YAxis hide /><Tooltip cursor={{ fill: "#f5f7f8" }} contentStyle={{ border: "1px solid #edf0f2", borderRadius: 10, fontSize: 12 }} /><Bar dataKey="value" fill="#8ab7b1" radius={[5, 5, 0, 0]} maxBarSize={24} /></BarChart></ResponsiveContainer></div>
+          <div className="weekly-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={weeklyData} margin={{ top: 8, right: 0, left: -28, bottom: 0 }}><CartesianGrid stroke="#353430" vertical={false} /><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#bcb6ad", fontSize: 10 }} dy={8} /><YAxis hide /><Tooltip itemStyle={{color:"#fff"}} cursor={{ fill: "#302c25" }} contentStyle={{background:"#1c1b19", border: "1px solid #353430", borderRadius: 10, fontSize: 12 }} /><Bar isAnimationActive={!reduceMotion} name="Consultas" dataKey="value" fill="#edbd68" radius={[5, 5, 0, 0]} maxBarSize={24} /></BarChart></ResponsiveContainer></div>
           <div className="weekly-foot"><span><i className="legend-dot revenue-dot" />Consultas previstas</span><b>+9,6% <ArrowUpRight size={13} /></b></div>
         </section>
       </div>
@@ -243,10 +249,11 @@ function TreatmentsPage() {
 }
 
 function FinancePage() {
+  const reduceMotion = useReducedMotion();
   return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
     <PageHeading kicker="CONTROLE FINANCEIRO" title="Financeiro" description="Tenha clareza sobre entradas, despesas e resultados." action="Lançar movimentação" />
     <div className="stats-grid"><StatCard icon={Wallet} label="Receita recebida" value="R$ 31.200" change="+12,8%" note="em dezembro" accent="accent-mint"/><StatCard icon={CreditCard} label="Despesas" value="R$ 14.200" change="+4,2%" note="em dezembro" positive={false} accent="accent-gold"/><StatCard icon={CircleDollarSign} label="Resultado" value="R$ 17.000" change="+18,5%" note="em dezembro" accent="accent-blue"/></div>
-    <section className="panel finance-chart-panel"><div className="panel-heading"><div><div className="eyebrow">FLUXO FINANCEIRO</div><h3>Receitas x despesas</h3><p>Comparativo mensal dos últimos seis meses.</p></div><button className="outline-button"><Download size={15}/> Exportar</button></div><div className="finance-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={revenueData} barGap={8}><CartesianGrid stroke="#edf0f2" vertical={false}/><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#98a2ad",fontSize:12}} dy={10}/><YAxis axisLine={false} tickLine={false} tick={{fill:"#98a2ad",fontSize:11}} tickFormatter={v=>`${v/1000}k`}/><Tooltip formatter={v=>money(v)} contentStyle={{border:"1px solid #edf0f2",borderRadius:12,fontSize:12}}/><Bar dataKey="revenue" name="Receita" fill="#78a9a3" radius={[5,5,0,0]}/><Bar dataKey="expenses" name="Despesas" fill="#d8c5a8" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div></section>
+    <section className="panel finance-chart-panel"><div className="panel-heading"><div><div className="eyebrow">FLUXO FINANCEIRO</div><h3>Receitas x despesas</h3><p>Comparativo mensal dos últimos seis meses.</p></div><button className="outline-button"><Download size={15}/> Exportar</button></div><div className="finance-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={revenueData} barGap={8}><CartesianGrid stroke="#353430" vertical={false}/><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#bcb6ad",fontSize:12}} dy={10}/><YAxis axisLine={false} tickLine={false} tick={{fill:"#bcb6ad",fontSize:11}} tickFormatter={v=>`${v/1000}k`}/><Tooltip itemStyle={{color:"#fff"}} formatter={v=>money(v)} contentStyle={{background:"#1c1b19",border:"1px solid #353430",borderRadius:12,fontSize:12}}/><Bar isAnimationActive={!reduceMotion} dataKey="revenue" name="Receita" fill="#f3c46c" radius={[5,5,0,0]}/><Bar isAnimationActive={!reduceMotion} dataKey="expenses" name="Despesas" fill="#b2a797" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div></section>
   </motion.div>;
 }
 
@@ -270,7 +277,7 @@ function ReportsPage() {
 function SettingsPage() {
   return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
     <PageHeading kicker="PERSONALIZAÇÃO" title="Configurações" description="Ajuste as informações e preferências do consultório." />
-    <div className="settings-layout"><section className="panel settings-card"><div className="settings-brand"><div className="brand-mark large"><span>MF</span><i/></div><div><h3>Dr. Marcelo Figueiredo</h3><p>Odontologia · Reabilitação oral · Estética</p></div><button className="outline-button">Editar perfil</button></div><div className="settings-row"><div><b>Dados do consultório</b><span>Nome, endereço, telefone e horários de atendimento.</span></div><ArrowRight size={17}/></div><div className="settings-row"><div><b>Equipe e permissões</b><span>Gerencie os acessos de profissionais e colaboradores.</span></div><ArrowRight size={17}/></div><div className="settings-row"><div><b>Notificações</b><span>Configure lembretes e avisos de consultas.</span></div><ArrowRight size={17}/></div><div className="settings-row"><div><b>Segurança e privacidade</b><span>Controle de acesso e proteção de dados.</span></div><ArrowRight size={17}/></div></section><aside className="panel settings-note"><ShieldCheck size={25}/><h3>Privacidade em primeiro lugar</h3><p>Antes de usar dados reais, conecte autenticação, banco de dados seguro, perfis de acesso e rotinas de backup. Informações clínicas são dados pessoais sensíveis.</p></aside></div>
+    <div className="settings-layout"><section className="panel settings-card"><div className="settings-brand"><Monogram /><div><h3>Dr. Marcelo Figueiredo</h3><p>Odontologia · Reabilitação oral · Estética</p></div><button className="outline-button">Editar perfil</button></div><div className="settings-row"><div><b>Dados do consultório</b><span>Nome, endereço, telefone e horários de atendimento.</span></div><ArrowRight size={17}/></div><div className="settings-row"><div><b>Equipe e permissões</b><span>Gerencie os acessos de profissionais e colaboradores.</span></div><ArrowRight size={17}/></div><div className="settings-row"><div><b>Notificações</b><span>Configure lembretes e avisos de consultas.</span></div><ArrowRight size={17}/></div><div className="settings-row"><div><b>Segurança e privacidade</b><span>Controle de acesso e proteção de dados.</span></div><ArrowRight size={17}/></div></section><aside className="panel settings-note"><ShieldCheck size={25}/><h3>Privacidade em primeiro lugar</h3><p>Antes de usar dados reais, conecte autenticação, banco de dados seguro, perfis de acesso e rotinas de backup. Informações clínicas são dados pessoais sensíveis.</p></aside></div>
   </motion.div>;
 }
 
@@ -312,7 +319,7 @@ export default function App() {
   return <div className="app-shell">
     <Sidebar page={page} setPage={setPage} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/>
     <main className="main-area">
-      <Topbar title={title} search={search} setSearch={setSearch} setModal={setModal} setMobileOpen={setMobileOpen} notificationsOpen={notificationsOpen} setNotificationsOpen={setNotificationsOpen}/>
+      <Topbar title={title} search={search} setSearch={value => { setSearch(value); setPage("patients") }} setModal={setModal} setMobileOpen={setMobileOpen} notificationsOpen={notificationsOpen} setNotificationsOpen={setNotificationsOpen}/>
       <AnimatePresence mode="wait">{pages[page]}</AnimatePresence>
       <footer className="app-footer"><span>© 2026 Marcelo Figueiredo Odontologia</span><span><i/> Ambiente demonstrativo · Dados fictícios</span></footer>
     </main>
