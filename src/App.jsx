@@ -3,7 +3,7 @@ import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-700.css";
-import {Rotate3D, Layers3, Pause, Play, Orbit} from "lucide-react";
+import {ChevronLeft, ChevronRight, Sunrise, Sun, Rotate3D, Layers3, Pause, Play, Orbit} from "lucide-react";
 import React from "react";
 import { Monogram } from "./Identity";
 import { useState } from "react";
@@ -128,7 +128,7 @@ function Studio({selected,select,setPage}){
       </div>
     </div>
     <aside className="sequence">
-      <div className="sequence-head"><h2>Agenda de hoje</h2><button onClick={()=>setPage("agenda")} aria-label="Ver agenda completa"><ArrowUpRight size={20}/></button></div>
+      <div className="sequence-head"><h2>Agenda de hoje</h2><button onClick={()=>setPage("agenda")} aria-label="Ver agenda completa">Ampliar <ArrowUpRight size={17}/></button></div>
       {appointments.map((a,i)=><button key={a.id} className="slot" style={{"--order":i}} aria-pressed={selected===i} onClick={()=>choose(i)}>
         <time>{a.time}</time><i>{selected===i&&<motion.b layoutId="cursor" transition={{type:"spring",stiffness:240,damping:24}}/>}</i>
         <span>{a.patient}<small>{a.procedure}</small></span>
@@ -155,11 +155,11 @@ function Dock({page,setPage}){
   </nav>
 }
 
-function Topbar({ setPage, search, setSearch, setModal, notificationsOpen, setNotificationsOpen }) {
+function Topbar({ page, setPage, search, setSearch, setModal, notificationsOpen, setNotificationsOpen }) {
   const [finding,find]=useState(false);
   return (
     <header className="mast">
-      <button className="signature" onClick={()=>setPage("overview")}><Brand/></button>
+      <button className="signature" onClick={()=>setPage("overview")}><Brand key={page}/></button>
       <div className="almanac"><CalendarDays size={16}/>{dateLabel}</div>
       <div className="topbar-actions">
         <button aria-label="Buscar pacientes" className="icon-button" onClick={()=>{find(!finding);setNotificationsOpen(false)}}><Search size={19}/></button>
@@ -253,34 +253,94 @@ function PatientsPage({ search, setModal }) {
   </motion.div>;
 }
 
-function AgendaPage({setModal,select,setPage}){
-  const [offset,move]=useState(0);
-  const dateAt=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};
+function dateAt(offset){
+  const date=new Date();
+  date.setHours(12,0,0,0);
+  date.setDate(date.getDate()+offset);
+  return date;
+}
+
+function CalendarStrip({offset,move,monthly}){
   const date=dateAt(offset);
-  const monday=offset-(date.getDay()+6)%7;
-  return <section className="page-content diary">
-    <PageHeading kicker="AGENDA" title={date.toLocaleDateString("pt-BR",{day:"numeric",month:"long"})}
-      description={date.toLocaleDateString("pt-BR",{weekday:"long",year:"numeric"})} action="Nova consulta" onAction={()=>setModal("appointment")}/>
-    <div className="week">
-      <button onClick={()=>move(offset-7)} aria-label="Semana anterior">‹</button>
-      {Array.from({length:7},(_,i)=>{
+  const first=monthly ? offset-date.getDate()+1 : offset;
+  const monday=first-(dateAt(first).getDay()+6)%7;
+  const monthLength=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+  const days=monthly ? Math.ceil((monthLength+first-monday)/7)*7 : 7;
+  const unit=monthly?"mês":"semana";
+  function shift(delta){
+    if(!monthly)return move(offset+delta*7);
+    const next=first+(delta>0?32:-1);
+    move(next-dateAt(next).getDate()+1);
+  }
+  return <div className={monthly?"month-book":"week-book"}>
+    <div className="calendar-nav">
+      <button aria-label={monthly?"Mês anterior":"Semana anterior"} onClick={()=>shift(-1)}><ChevronLeft size={18}/></button>
+      <strong>{date.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</strong>
+      <button aria-label={monthly?"Próximo mês":"Próxima semana"} onClick={()=>shift(1)}><ChevronRight size={18}/></button>
+    </div>
+    <div className="dates" aria-label={monthly?"Escolher dia do mês":"Escolher dia da semana"}>
+      {["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(d=><span key={d}>{d}</span>)}
+      {Array.from({length:days},(_,i)=>{
         const n=monday+i,day=dateAt(n);
-        return <button aria-pressed={offset===n} key={n} onClick={()=>move(n)}>
-          {day.toLocaleDateString("pt-BR",{weekday:"short"}).slice(0,3)}
-          <strong>{day.getDate()}</strong>
+        return <button key={n} aria-label={day.toLocaleDateString("pt-BR",{dateStyle:"full"})}
+          aria-current={n===0?"date":undefined} aria-pressed={n===offset}
+          className={monthly&&day.getMonth()!==date.getMonth()?"adjacent":""} onClick={()=>move(n)}>
+          {n===offset&&<motion.i layoutId={unit} transition={{type:"spring",stiffness:310,damping:27}}/>}
+          {day.getDate()}
         </button>
       })}
-      <button onClick={()=>move(offset+7)} aria-label="Próxima semana">›</button>
     </div>
-    <motion.div key={offset} initial={{opacity:0,rotateX:-22}} animate={{opacity:1,rotateX:0}}>
-      {offset===0?appointments.map((item,i)=>
-        <button className="booking" key={item.id} onClick={()=>{select(i);setPage("records")}}>
-          <time>{item.time}</time>
-          <span>{item.patient}<small>{item.procedure} · {item.doctor}</small></span>
-          <small>{item.status}</small><ArrowUpRight size={18}/>
-        </button>):<div className="empty-state">Nenhuma consulta de demonstração neste dia. <button className="text-button" onClick={()=>move(0)}>Voltar para hoje</button></div>}
-    </motion.div>
+  </div>
+}
+
+function AgendaPage({select,setPage,offset,move}){
+  const date=dateAt(offset);
+  const still=useReducedMotion();
+  return <section className="page-content diary">
+    <aside className="calendar-leaf">
+      <div className="eyebrow">Agenda do consultório</div>
+      <h1>{date.getDate()} <em>de {date.toLocaleDateString("pt-BR",{month:"long"})}</em></h1>
+      <div className="day-caption">
+        <span>{date.toLocaleDateString("pt-BR",{weekday:"long"})}</span>
+        <button disabled={!offset} onClick={()=>move(0)}>Hoje</button>
+      </div>
+      <CalendarStrip offset={offset} move={move} monthly/>
+      <CalendarStrip offset={offset} move={move} monthly={false}/>
+    </aside>
+    <div className="day-book">
+      <div className="book-title"><h2>Atendimentos</h2><span>{offset===0?appointments.length:0} consultas</span></div>
+      <motion.div key={offset} initial={{opacity:0,rotateX:still?0:-14}} animate={{opacity:1,rotateX:0}} transition={{duration:still?0:.32}}>
+        {offset===0?["Manhã","Tarde"].map((period,part)=>
+          <section key={period} className="shift">
+            <h3>{part?<Sun size={16}/>:<Sunrise size={17}/>}{period}</h3>
+            {appointments.map((item,i)=>Number(item.time>="12:00")===part&&
+              <button className="booking" key={item.id} onClick={()=>{select(i);setPage("records")}}>
+                <time>{item.time}</time>
+                <span>{item.patient}<small>{item.procedure} · {item.doctor}</small></span>
+                <small className={item.status==="Em atendimento"?"current":""}>{item.status}</small><ArrowUpRight size={17}/>
+              </button>)}
+          </section>):<div className="empty-state">Nenhuma consulta de demonstração neste dia. <button className="text-button" onClick={()=>move(0)}>Voltar para hoje</button></div>}
+      </motion.div>
+    </div>
   </section>
+}
+
+// Fold along the two diagonals of the MF mark. A new route replaces the
+// previous animation immediately, even during rapid navigation.
+function Passage({page,reverse,children}){
+  const still=useReducedMotion();
+  const side=reverse?-1:1;
+  return <>
+    {!still&&<div className="fold" aria-hidden="true" key={"fold-"+page} style={{transform:"scaleX("+side+")"}}>
+      <i/><i/><i/>
+    </div>}
+    <motion.div key={page} className="scene"
+      initial={still?false:{opacity:0,rotateY:side*24,z:-290,x:side*94}}
+      animate={{opacity:1,rotateY:0,z:0,x:0}}
+      transition={{duration:still?0:.66,ease:[.19,.78,.22,1]}}>
+      {children}
+    </motion.div>
+  </>;
 }
 
 function RecordsPage({selected,select}) {
@@ -355,14 +415,14 @@ function SettingsPage() {
   </motion.div>;
 }
 
-function Modal({ type, onClose, onSuccess }) {
+function Modal({ offset, type, onClose, onSuccess }) {
   const isPatient = type === "patient";
   return <motion.div className="modal-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onMouseDown={(e)=>{if(e.target===e.currentTarget)onClose();}}>
     <motion.div className="modal-card" initial={{opacity:0,y:18,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:12,scale:.98}} transition={{duration:.2}}>
       <div className="modal-header"><div><div className="eyebrow">{isPatient?"CADASTRO":"ORGANIZAÇÃO DA AGENDA"}</div><h3>{isPatient?"Adicionar paciente":"Nova consulta"}</h3><p>{isPatient?"Inclua os dados básicos para iniciar o cadastro.":"Preencha as informações para reservar um horário."}</p></div><button className="icon-button" onClick={onClose}><X size={19}/></button></div>
       <form onSubmit={(e)=>{e.preventDefault();onSuccess(isPatient?"Paciente adicionado à lista de demonstração.":"Consulta adicionada à agenda de demonstração.");}}>
         <label className="form-field"><span>{isPatient?"Nome completo":"Paciente"}</span><input required placeholder={isPatient?"Nome do paciente":"Buscar ou informar paciente"}/></label>
-        <div className="form-grid"><label className="form-field"><span>{isPatient?"Telefone":"Data"}</span><input required type={isPatient?"tel":"date"} placeholder="(00) 00000-0000" defaultValue={!isPatient?new Date().toLocaleDateString("sv-SE"):undefined}/><small>{!isPatient?"Selecione o dia da consulta.":""}</small></label><label className="form-field"><span>{isPatient?"E-mail":"Horário"}</span><input required type={isPatient?"email":"time"} placeholder={isPatient?"email@exemplo.com":""} defaultValue={!isPatient?"09:00":undefined}/></label></div>
+        <div className="form-grid"><label className="form-field"><span>{isPatient?"Telefone":"Data"}</span><input required type={isPatient?"tel":"date"} placeholder="(00) 00000-0000" defaultValue={!isPatient?dateAt(offset).toLocaleDateString("sv-SE"):undefined}/><small>{!isPatient?"Selecione o dia da consulta.":""}</small></label><label className="form-field"><span>{isPatient?"E-mail":"Horário"}</span><input required type={isPatient?"email":"time"} placeholder={isPatient?"email@exemplo.com":""} defaultValue={!isPatient?"09:00":undefined}/></label></div>
         {!isPatient&&<><label className="form-field"><span>Procedimento</span><select defaultValue=""><option value="" disabled>Selecione o procedimento</option><option>Avaliação</option><option>Implante dentário</option><option>Facetas e lentes</option><option>Clareamento</option><option>Retorno</option></select></label><label className="form-field"><span>Profissional</span><select defaultValue="Dr. Marcelo"><option>Dr. Marcelo</option><option>Dra. Camila</option></select></label></>}
         <div className="modal-actions"><button type="button" className="outline-button" onClick={onClose}>Cancelar</button><button className="primary-button" type="submit"><Check size={16}/>{isPatient?"Salvar paciente":"Confirmar consulta"}</button></div>
       </form>
@@ -373,8 +433,14 @@ function Modal({ type, onClose, onSuccess }) {
 export default function App() {
   const [page, navigate] = useState("overview");
   const [selected,select]=useState(1);
-  const still=useReducedMotion();
+  const [offset,move]=useState(0);
+  const [reverse,setReverse]=useState(false);
   function setPage(id){
+    if(id!==page){
+      const position=key=>navItems.findIndex(item=>item.id===key);
+      setReverse(position(id)<position(page));
+    }
+    if(id==="agenda"&&page==="overview")move(0);
     if(id!=="patients")setSearch("");
     setNotificationsOpen(false);
     navigate(id);
@@ -390,7 +456,7 @@ export default function App() {
   const pages = {
     overview: <Studio selected={selected} select={select} setPage={setPage}/>,
     metrics: <Dashboard setModal={setModal} setPage={setPage}/>,
-    agenda: <AgendaPage select={select} setPage={setPage} setModal={setModal}/>,
+    agenda: <AgendaPage select={select} setPage={setPage} offset={offset} move={move}/>,
     patients: <PatientsPage search={search} setModal={setModal}/>,
     records: <RecordsPage selected={selected} select={select}/>,
     treatments: <TreatmentsPage/>,
@@ -400,18 +466,13 @@ export default function App() {
     settings: <SettingsPage/>
   };
   return <div className="app-shell">
-    <Topbar setPage={setPage} search={search} setSearch={value=>{setSearch(value);setPage("patients")}} setModal={setModal} notificationsOpen={notificationsOpen} setNotificationsOpen={setNotificationsOpen}/>
-    <main className="theatre">
-        <motion.div key={page} className="scene"
-          initial={{opacity:0,rotateY:still?0:15,z:still?0:-210,x:still?0:58}}
-          animate={{opacity:1,rotateY:0,z:0,x:0}}
-          transition={{duration:still?0:.54,ease:[.22,.72,.25,1]}}>
-          {pages[page]}
-        </motion.div>
+    <Topbar page={page} setPage={setPage} search={search} setSearch={value=>{setSearch(value);setPage("patients")}} setModal={setModal} notificationsOpen={notificationsOpen} setNotificationsOpen={setNotificationsOpen}/>
+    <main className={page==="agenda"?"theatre reading":"theatre"}>
+      <Passage page={page} reverse={reverse}>{pages[page]}</Passage>
     </main>
     <Dock page={page} setPage={setPage}/>
     <div className="demo">Demonstração · Dados fictícios</div>
-    <AnimatePresence>{modal&&<Modal type={modal} onClose={()=>setModal(null)} onSuccess={showToast}/>}</AnimatePresence>
+    <AnimatePresence>{modal&&<Modal offset={page==="agenda"?offset:0} type={modal} onClose={()=>setModal(null)} onSuccess={showToast}/>}</AnimatePresence>
     <AnimatePresence>{toast&&<motion.div className="toast" initial={{opacity:0,y:15}} animate={{opacity:1,y:0}} exit={{opacity:0,y:10}}><CheckCircle2 size={18}/>{toast}</motion.div>}</AnimatePresence>
   </div>;
 }
