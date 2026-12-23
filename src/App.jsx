@@ -1,3 +1,4 @@
+import ImplantTransition from "./ImplantTransition";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "@fontsource/dm-sans/latin-400.css";
@@ -325,24 +326,6 @@ function AgendaPage({select,setPage,offset,move}){
   </section>
 }
 
-// Fold along the two diagonals of the MF mark. A new route replaces the
-// previous animation immediately, even during rapid navigation.
-function Passage({page,reverse,children}){
-  const still=useReducedMotion();
-  const side=reverse?-1:1;
-  return <>
-    {!still&&<div className="fold" aria-hidden="true" key={"fold-"+page} style={{transform:"scaleX("+side+")"}}>
-      <i/><i/><i/>
-    </div>}
-    <motion.div key={page} className="scene"
-      initial={still?false:{opacity:0,rotateY:side*24,z:-290,x:side*94}}
-      animate={{opacity:1,rotateY:0,z:0,x:0}}
-      transition={{duration:still?0:.66,ease:[.19,.78,.22,1]}}>
-      {children}
-    </motion.div>
-  </>;
-}
-
 function RecordsPage({selected,select}) {
   const person=patients[selected];
   return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
@@ -434,17 +417,19 @@ export default function App() {
   const [page, navigate] = useState("overview");
   const [selected,select]=useState(1);
   const [offset,move]=useState(0);
-  const [reverse,setReverse]=useState(false);
-  function setPage(id){
-    if(id!==page){
-      const position=key=>navItems.findIndex(item=>item.id===key);
-      setReverse(position(id)<position(page));
-    }
+  const [pending,queue]=useState(null);
+  const still=useReducedMotion();
+  function commit(id){
     if(id==="agenda"&&page==="overview")move(0);
     if(id!=="patients")setSearch("");
     setNotificationsOpen(false);
     navigate(id);
     window.scrollTo(0,0);
+  }
+  function setPage(id){
+    if(id===page || pending)return;
+    if(still || window.matchMedia("(prefers-reduced-motion: reduce)").matches)commit(id);
+    else queue(id);
   }
   const [search, setSearch] = useState("");
   const [modal, setModal] = useState(null);
@@ -468,8 +453,9 @@ export default function App() {
   return <div className="app-shell">
     <Topbar page={page} setPage={setPage} search={search} setSearch={value=>{setSearch(value);setPage("patients")}} setModal={setModal} notificationsOpen={notificationsOpen} setNotificationsOpen={setNotificationsOpen}/>
     <main className={page==="agenda"?"theatre reading":"theatre"}>
-      <Passage page={page} reverse={reverse}>{pages[page]}</Passage>
+      <div className="scene" key={page} data-page={page}>{pages[page]}</div>
     </main>
+    {pending&&<ImplantTransition onCovered={()=>commit(pending)} onComplete={()=>queue(null)}/>}
     <Dock page={page} setPage={setPage}/>
     <div className="demo">Demonstração · Dados fictícios</div>
     <AnimatePresence>{modal&&<Modal offset={page==="agenda"?offset:0} type={modal} onClose={()=>setModal(null)} onSuccess={showToast}/>}</AnimatePresence>
