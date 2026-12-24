@@ -1,3 +1,4 @@
+import ClinicalDocuments from "./ClinicalDocuments";
 import PatientFile, {Avatar} from "./PatientFile";
 import ImplantTransition from "./ImplantTransition";
 import "@fontsource/cormorant-garamond/latin-500.css";
@@ -302,7 +303,7 @@ function AgendaPage({items,open,offset,move,setModal}){
   </section>;
 }
 
-function RecordsPage({selected,select,patients,visits,active}) {
+function RecordsPage({selected,select,patients,visits,active,clinic,setClinic}) {
   const person=patients[selected];
   const visit=active?.patientId===person.id?active:visits.find(v=>v.patientId===person.id);
   return <motion.div className="page-content" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
@@ -320,6 +321,7 @@ function RecordsPage({selected,select,patients,visits,active}) {
         <div className="record-feature"><CalendarDays size={16}/> Última visita · {person.lastVisit}</div>
         {visit&&<div className="record-feature"><Clock3 size={16}/> {visit.date.split("-").reverse().join("/")} · {visit.time} · {visit.doctor}</div>}
         <div className="record-feature"><Stethoscope size={16}/> {visit?.procedure||"Sem consultas"}</div>
+        <ClinicalDocuments person={person} clinic={clinic} setClinic={setClinic}/>
         <div className="privacy-note"><ShieldCheck size={16}/> Ficha demonstrativa com dados fictícios.</div>
       </motion.section></div>
   </motion.div>;
@@ -406,6 +408,7 @@ export default function App() {
   const [page, navigate] = useState("overview");
   const [selected,select]=useState(1);
   const [people,setPeople]=useState(patients);
+  const [clinic,setClinic]=useState({name:"Marcelo Figueiredo"});
   const [active,focusVisit]=useState(null);
   const [bookings,updateBookings]=useState(()=>appointments.map((a,i)=>({...a,date:dayKey(0),patientId:patients[i].id})));
   const visits=bookings.map(a=>({...a,patient:people.find(p=>p.id===a.patientId).name}));
@@ -442,7 +445,8 @@ export default function App() {
   function save(person){
     if(person.id)setPeople(people.map(p=>p.id===person.id?person:p));
     else setPeople([{...person,id:"P-"+(1049+people.length-patients.length),tone:"gold",lastVisit:"Sem visitas"},...people]);
-    if(!person.id)select(selected+1);
+    select(person.id?people.findIndex(p=>p.id===person.id):0);
+    focusVisit(null);
     setSearch("");
     showToast(person.id?"Ficha atualizada nesta aba.":"Paciente cadastrado nesta aba.");
   }
@@ -460,7 +464,7 @@ export default function App() {
     metrics: <Dashboard appointments={today} setModal={setModal} setPage={setPage}/>,
     agenda: <AgendaPage items={onDay(offset)} open={item=>{choose(item);setPage("records")}} offset={offset} move={move} setModal={setModal}/>,
     patients: <PatientsPage people={people} search={search} setModal={setModal}/>,
-    records: <RecordsPage patients={people} visits={visits} active={active} selected={selected} select={i=>{focusVisit(null);select(i)}}/>,
+    records: <RecordsPage clinic={clinic} setClinic={setClinic} patients={people} visits={visits} active={active} selected={selected} select={i=>{focusVisit(null);select(i)}}/>,
     treatments: <TreatmentsPage/>,
     finance: <FinancePage/>,
     inventory: <InventoryPage/>,
