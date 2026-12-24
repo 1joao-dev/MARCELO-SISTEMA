@@ -1,0 +1,93 @@
+.foyer{
+  min-height:100svh;display:grid;grid-template-columns:55% 45%;
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 35% 38%,#211b13 0%,#0c0b0a 42%,#090909 70%);
+  color:#faf6ec;
+}
+.atelier{position:relative;display:grid;place-items:center;min-height:620px;isolation:isolate}
+.atelier:before{
+  content:"";position:absolute;inset:0;z-index:-2;
+  background:radial-gradient(ellipse 60% 42% at 50% 41%,#0b0a08 2%,transparent 90%),
+    linear-gradient(123deg,transparent 12%,#f9be6307 28%,transparent 37%),
+    radial-gradient(ellipse at 5% 95%,#9a52121e,transparent 60%);
+}
+.filaments{position:absolute;top:0;left:0;width:117%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
+.silk{transform-origin:50% 80%;animation:drift 10s ease-in-out infinite alternate}
+.silk-1{animation:drift 13s -6s ease-in-out infinite alternate-reverse;opacity:.6}
+@keyframes drift{from{transform:translateY(-3%) rotate(-5deg) skewY(3deg)}to{transform:translateY(3%) rotate(4deg) skewY(-2deg)}}
+.gold-dust{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.gold-dust i{width:2px;height:2px;border-radius:50%;background:#ffe0a1;box-shadow:0 0 8px 1px #ffbe4d9c;position:absolute;animation:lift linear infinite}
+.gold-dust i:nth-child(3n){width:1px;height:1px}
+@keyframes lift{0%,100%{opacity:0}20%,64%{opacity:.6}to{transform:translate3d(16px,-80px,0)}}
+.hallmark{width:clamp(300px,28vw,530px);text-align:center;position:relative;margin-bottom:11%;perspective:800px;user-select:none}
+.casting{width:86%;aspect-ratio:2;margin:auto;display:grid;place-items:center;position:relative;filter:drop-shadow(0 17px 23px #000c)}
+.gold-model{display:block;width:100%;height:100%;position:absolute;opacity:0;transition:opacity .35s}
+.gold-model.lit{opacity:1}
+.casting .monogram{width:72%}
+.casting .metal{animation:reveal 1.5s both,tilt 7s 1.5s infinite}
+.casting .metal:after{animation:foil 4s infinite}
+.gold-model.lit+.monogram{visibility:hidden}
+.engraving{display:flex;flex-direction:column;align-items:center;gap:.42em;font-size:clamp(14px,1.3vw,25px);animation:engrave 1.2s .12s both}
+.engraving span{font-size:1.02em;letter-spacing:.42em;padding-left:.42em}
+.engraving strong{font-size:1.77em;letter-spacing:.29em;padding-left:.29em;font-weight:500;line-height:1.1}
+.engraving small{display:flex;align-items:center;justify-content:center;gap:1em;letter-spacing:.42em;padding-left:.42em;font-size:.66em;color:#dab678;margin-top:.5em}
+.engraving small:before,.engraving small:after{content:"";width:3.9em;height:1px;background:#c9914777}
+@keyframes engrave{from{opacity:0;transform:translateY(14px) rotateX(-32deg);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+.still-button,.entry-line button{display:grid;place-items:center;border:none;background:none;color:#dbcca9;height:42px;width:42px;padding:0;flex-shrink:0}
+.still-button{position:absolute;bottom:32px;left:36px;border:1px solid #c69a5944;border-radius:50%;z-index:2}
+.still-button:hover,.entry-line button:hover{color:white;background:#ffffff09}
+.entry{display:grid;place-items:center;position:relative;padding:68px 6vw 68px 4vw;background:linear-gradient(90deg,#0d0c0bf2,#0d0c0c 54%,#10100f)}
+.entry:before{content:"";position:absolute;left:0;top:8%;height:84%;width:1px;background:linear-gradient(transparent,#946738 35%,#f8d591 58%,#795329 76%,transparent)}
+.entry-content{width:min(100%,414px);min-width:0;animation:unveil .95s .15s cubic-bezier(.22,.72,.18,1) both}
+@keyframes unveil{from{opacity:0;transform:perspective(900px) translateX(28px) rotateY(-15deg)}to{opacity:1;transform:none}}
+.entry-kicker{color:#edc888;font-size:10px;letter-spacing:2.8px;font-weight:500;display:flex;align-items:center;gap:13px}
+.entry-kicker:before{content:"";display:block;width:33px;height:1px;background:#e4ba75}
+.entry-content h1{font:500 clamp(46px,4.4vw,77px)/1.06 var(--serif);letter-spacing:-.05em;margin:22px 0 12px}
+.entry-content h1 em{color:#f0c984}
+.entry-content p{font-size:14px;color:#bcb7ad;margin:0;line-height:1.6}
+.entry-content form{margin-top:36px}
+.entry-content label{font-size:14px;display:block;margin:21px 0 9px}
+.entry-line{display:flex;align-items:center;gap:14px;height:57px;padding:0 8px 0 18px;background:#191816;border:1px solid #3e3830;border-radius:13px;color:#cbaf7e}
+.entry-line:focus-within{border-color:#dcb674}
+.entry-line input{width:100%;min-width:0;flex:1;background:none;border:none;outline:none;font-size:15px;color:#ece5d9}
+.entry-line button{border-radius:10px}
+.enter-clinic{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(111deg,#d6a455,#f7d696 46%,#e1ac52);color:#251a0b;border:none;font-size:15px;font-weight:700;margin-top:30px;height:56px;width:100%;border-radius:13px;display:flex;justify-content:center;align-items:center;gap:18px;transition:box-shadow .3s,transform .3s}
+.enter-clinic:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 38%,#fff2bd99,transparent 62%);animation:polish 7s infinite}
+@keyframes polish{0%,60%{transform:translateX(-100%)}90%,100%{transform:translateX(100%)}}
+.enter-clinic:hover{transform:translateY(-2px);box-shadow:0 8px 38px #edb55721}
+.enter-clinic svg{transition:transform .3s}
+.enter-clinic:hover svg{transform:translateX(6px)}
+.entry-note{margin-top:22px;text-align:center;font-size:12px;color:#aca598;line-height:1.5}
+.foyer.quiet *,.foyer.quiet *:before,.foyer.quiet *:after{animation-play-state:paused!important}
+.dock .extra{max-height:calc(100dvh - 130px);overflow-y:auto}
+.dock .extra button:last-child{border-top:1px solid #ffffff18;border-radius:0;color:var(--gold)}
+@media(max-width:940px){
+ .foyer{grid-template-columns:49% 51%}
+ .entry{padding:50px 5vw}
+ .hallmark{width:270px}
+ .entry-content h1{font-size:44px}
+}
+@media(max-width:730px),(max-width:1050px) and (orientation:portrait){
+ .foyer{grid-template-columns:100%;grid-template-rows:auto auto;align-content:center;background:radial-gradient(ellipse at 45% 10%,#221a10,transparent 38%),#0c0c0c;padding:0 0 max(30px,env(safe-area-inset-bottom))}
+ .atelier{min-height:0;height:clamp(215px,33svh,355px)}
+ .hallmark{margin:0;width:clamp(187px,29svh,292px)}
+ .engraving{font-size:clamp(10px,1.47svh,15px)}
+ .filaments{width:110%;height:115%;left:-3%;top:-8%;mask-image:linear-gradient(90deg,black,transparent 39%,transparent 62%,black)}
+ .still-button{top:17px;right:17px;left:auto;bottom:auto;width:37px;height:37px}
+ .entry{background:transparent;padding:0 7vw}
+ .entry:before{left:50%;top:0;transform:translateX(-50%);width:min(87vw,445px);height:1px;background:linear-gradient(90deg,transparent,#b18b51,transparent)}
+ .entry-content{padding-top:clamp(22px,4svh,46px);max-width:430px;width:100%}
+ .entry-content h1{font-size:clamp(39px,9vw,57px);margin:13px 0 7px}
+ .entry-content p{font-size:13px}
+ .entry-content form{margin-top:24px}
+ .entry-content label{margin-top:16px;font-size:13px}
+ .entry-line{height:51px}
+ .entry-line input{font-size:16px}
+ .entry-note{font-size:11px;margin-top:16px}
+ .enter-clinic{margin-top:22px;height:53px}
+}
+@media(max-height:730px) and (max-width:730px){
+ .atelier{height:188px}.hallmark{width:168px}.engraving{font-size:9px}
+ .entry-content form{margin-top:12px}.entry-kicker{display:none}
+ .entry-content h1{margin-top:0}.entry-content{padding-top:15px}
+}

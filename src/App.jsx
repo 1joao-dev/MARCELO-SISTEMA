@@ -1,3 +1,5 @@
+import Login from "./Login";
+import {LogOut} from "lucide-react";
 import ClinicalDocuments from "./ClinicalDocuments";
 import PatientFile, {Avatar} from "./PatientFile";
 import ImplantTransition from "./ImplantTransition";
@@ -141,7 +143,7 @@ function Studio({selected,select,setPage,appointments}){
   </section>
 }
 
-function Dock({page,setPage}){
+function Dock({page,setPage,leave}){
   const [open,toggle]=useState(false);
   const extra=navItems.slice(5);
   const link=({id,label,icon:Icon})=><button key={id} aria-current={page===id?"page":undefined}
@@ -150,7 +152,9 @@ function Dock({page,setPage}){
     <Icon size={19} strokeWidth={1.65}/><span>{label}</span></button>;
   return <nav className="dock" aria-label="Navegação principal">
     {open&&<button aria-label="Fechar menu" className="shade" onClick={()=>toggle(false)}/>}
-    <AnimatePresence>{open&&<motion.div className="extra" initial={{rotateX:-38,opacity:0,y:12}} animate={{rotateX:0,opacity:1,y:0}} exit={{opacity:0,y:8}}>{extra.map(link)}</motion.div>}</AnimatePresence>
+    <AnimatePresence>{open&&<motion.div className="extra" initial={{rotateX:-38,opacity:0,y:12}} animate={{rotateX:0,opacity:1,y:0}} exit={{opacity:0,y:8}}>{extra.map(link)}
+      <button onClick={leave}><LogOut size={18}/>Sair da demonstração</button>
+    </motion.div>}</AnimatePresence>
     <div className="rail">{navItems.slice(0,5).map(link)}
       <button aria-expanded={open} aria-label="Mais opções" className={extra.some(a=>a.id===page)?"highlight":""} onClick={()=>toggle(!open)}>
         {open?<X size={19}/>:<Menu size={19}/>}<span>Mais</span>
@@ -404,11 +408,27 @@ function AppointmentForm({offset,people,close,book}){
     </section>
   </div>
 }
-export default function App() {
+export default function App(){
+  const [inside,setInside]=useState(false);
+  const [changing,setChanging]=useState(false);
+  const reduced=useReducedMotion();
+  function change(){
+    if(changing)return;
+    if(reduced)setInside(!inside);
+    else setChanging(true);
+  }
+  return <>
+    {inside?<Clinic leave={change}/>:<Login enter={change} busy={changing}/>}
+    {changing&&<ImplantTransition onCovered={()=>{window.scrollTo(0,0);setInside(!inside)}} onComplete={()=>setChanging(false)}/>}
+  </>;
+}
+
+const defaultClinic={name:"Marcelo Figueiredo",uf:"PI",cro:"3812"};
+function Clinic({leave}) {
   const [page, navigate] = useState("overview");
   const [selected,select]=useState(1);
   const [people,setPeople]=useState(patients);
-  const [clinic,setClinic]=useState({name:"Marcelo Figueiredo",uf:"PI",cro:"3812"});
+  const [clinic,setClinic]=useState(defaultClinic);
   const [active,focusVisit]=useState(null);
   const [bookings,updateBookings]=useState(()=>appointments.map((a,i)=>({...a,date:dayKey(0),patientId:patients[i].id})));
   const visits=bookings.map(a=>({...a,patient:people.find(p=>p.id===a.patientId).name}));
@@ -477,7 +497,9 @@ export default function App() {
       <div className="scene" key={page} data-page={page}>{pages[page]}</div>
     </main>
     {pending&&<ImplantTransition onCovered={()=>commit(pending)} onComplete={()=>queue(null)}/>}
-    <Dock page={page} setPage={setPage}/>
+    <Dock page={page} setPage={setPage} leave={()=>{
+      if((bookings.length===appointments.length&&people===patients&&clinic===defaultClinic)||window.confirm("Sair e descartar os dados temporários desta demonstração?"))leave();
+    }}/>
     <div className="demo">Demonstração · Dados fictícios</div>
     {modal==="appointment"?<AppointmentForm offset={page==="agenda"?offset:0} people={people} close={()=>setModal(null)} book={book}/>:
       modal&&<PatientFile person={modal==="patient"?null:modal} people={people} save={save} close={()=>setModal(null)}/>}
