@@ -10,7 +10,7 @@ const phone = value => {
 const cpf = value => digits(value).slice(0,11)
   .replace(/^(\d{3})(\d)/,"$1.$2").replace(/(\.\d{3})(\d)/,"$1.$2").replace(/(\.\d{3})(\d{1,2})$/,"$1-$2");
 const zip = value => digits(value).slice(0,8).replace(/^(\d{5})(\d)/,"$1-$2");
-const ufs="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+export const ufs="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 
 function validCPF(value){
   const n=digits(value);
@@ -130,9 +130,10 @@ export default function PatientFile({person,people,close,save}){
     for(const number of [data.phone,data.secondPhone,data.emergencyPhone,data.guardianPhone]){
       if(number&&!/^[1-9]\d{9,10}$/.test(digits(number)))return warn("Confira os telefones. Inclua o DDD e 8 ou 9 dígitos.");
     }
-    if(data.cpf&&!validCPF(data.cpf))return warn("CPF inválido. Confira os dígitos ou deixe em branco.");
-    if(data.cpf&&people.some(p=>p.id!==person?.id&&p.cpf===data.cpf))return warn("Este CPF já está cadastrado.");
-    if(data.zip&&digits(data.zip).length!==8)return warn("O CEP precisa ter 8 dígitos.");
+    if(!validCPF(data.cpf))return warn("CPF inválido. Confira os 11 dígitos.");
+    if(people.some(p=>p.id!==person?.id&&p.cpf===data.cpf))return warn("Este CPF já está cadastrado.");
+    if(digits(data.zip).length!==8)return warn("O CEP precisa ter 8 dígitos.");
+    if(["street","number","district","city"].some(k=>!data[k]?.trim()))return warn("Complete o endereço. Para imóvel sem número, informe S/N.");
     if(minor&&!data.guardian?.trim())return warn("Informe o responsável pelo menor.");
     const initials=name.split(" ").map(w=>w[0]).filter((_,i,a)=>i===0||i===a.length-1).join("").toUpperCase();
     if(data.channel==="E-mail"&&!data.email)return warn("Informe o e-mail para usar esse canal.");
@@ -141,7 +142,7 @@ export default function PatientFile({person,people,close,save}){
   return <dialog className="patient-file" ref={dialog} onCancel={close} aria-labelledby="file-title">
     <form onSubmit={submit} autoComplete="off">
       <header><div><h2 id="file-title">{person?"Editar paciente":"Novo paciente"}</h2>
-        <p>Use dados fictícios. Foto e cadastro são apagados ao recarregar ou fechar a aba.</p></div>
+        <p>Atendimento particular. Use dados fictícios. Foto e cadastro são apagados ao recarregar ou fechar a aba.</p></div>
         <button className="icon-button" type="button" aria-label="Fechar cadastro" onClick={close}><X size={20}/></button>
       </header>
       <div className="file-scroll">
@@ -149,7 +150,7 @@ export default function PatientFile({person,people,close,save}){
         <fieldset><legend>Identificação</legend>
           {field("name","Nome completo",{required:true,className:"wide"})}
           {field("birth","Nascimento",{type:"date",required:true,max:now.toLocaleDateString("sv-SE"),min:"1900-01-01"})}
-          {field("cpf","CPF",{inputMode:"numeric",placeholder:"000.000.000-00"},cpf)}
+          {field("cpf","CPF",{required:true,inputMode:"numeric",placeholder:"000.000.000-00"},cpf)}
           {field("preferred","Nome social ou preferido")}
           {field("document","RG ou outro documento")}
         </fieldset>
@@ -166,17 +167,16 @@ export default function PatientFile({person,people,close,save}){
           {field("guardianPhone","Telefone do responsável",{...tel,required:true},phone)}
           {field("relation","Parentesco ou vínculo")}
         </fieldset>}
-        <details><summary>Endereço</summary><fieldset>
-          {field("zip","CEP",{inputMode:"numeric",placeholder:"00000-000"},zip)}
-          {field("street","Rua ou avenida")}{field("number","Número")}{field("extra","Complemento")}
-          {field("district","Bairro")}{field("city","Cidade")}
-          <label>Estado<select value={data.uf||""} onChange={e=>update("uf",e.target.value)}>
+        <fieldset><legend>Endereço</legend>
+          {field("zip","CEP",{required:true,inputMode:"numeric",placeholder:"00000-000"},zip)}
+          {field("street","Rua ou avenida",{required:true})}{field("number","Número",{required:true})}{field("extra","Complemento")}
+          {field("district","Bairro",{required:true})}{field("city","Cidade",{required:true})}
+          <label>Estado *<select required name="uf" value={data.uf||""} onChange={e=>update("uf",e.target.value)}>
             <option value="">UF</option>{ufs.map(uf=><option key={uf}>{uf}</option>)}
           </select></label>
-        </fieldset></details>
-        <details><summary>Emergência e convênio</summary><fieldset>
+        </fieldset>
+        <details><summary>Contato de emergência</summary><fieldset>
           {field("emergency","Contato de emergência")}{field("emergencyPhone","Telefone de emergência",tel,phone)}
-          {field("plan","Convênio odontológico")}{field("member","Número da carteirinha")}
         </fieldset></details>
       </div>
       <footer>{error?<span role="alert">{error}</span>:<small>* Obrigatório</small>}
