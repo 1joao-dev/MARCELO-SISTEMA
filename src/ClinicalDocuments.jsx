@@ -17,7 +17,7 @@ function Letterhead({person,clinic,doc,rx,blank}){
         <path fill={"url(#"+foil+")"} d="M0 0 217 230 413 0H700L648 70H427V141H609L553 211H427V371H350V193L217 341 77 193V300L0 371Z"/>
       </svg>
       <div><small>DR. MARCELO</small><strong>FIGUEIREDO</strong><span>ODONTOLOGIA</span></div>
-      <aside>{clinic.name}<br/>CRO-{clinic.uf||"___"} {clinic.cro||"________"}</aside>
+      <aside>{clinic.name}<br/>CRO/{clinic.uf||"___"} {clinic.cro||"________"}</aside>
     </header>
     <div className="mf-title"><h1>{rx?"Receituário":"Solicitação de exames"}</h1><time>{blank?"____ / ____ / ________":formatDate(doc.date)}</time></div>
     {blank?<div className="mf-lines">
@@ -34,7 +34,7 @@ function Letterhead({person,clinic,doc,rx,blank}){
       {!blank&&doc.notes.trim()&&<><h2>{rx?"Orientações":"Indicação clínica e observações"}</h2><p>{doc.notes}</p></>}
     </section>
     <section className="mf-sign">
-      <strong>{clinic.name}</strong><br/>Cirurgião-dentista · CRO-{clinic.uf||"___"} {clinic.cro||"________"}
+      <strong>{clinic.name}</strong><br/>Cirurgião-dentista · CRO/{clinic.uf||"___"} {clinic.cro||"________"}
     </section>
     <footer>
       <div>{[clinic.address,clinic.phone].filter(Boolean).join("   •   ")}</div>
