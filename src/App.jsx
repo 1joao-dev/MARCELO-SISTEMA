@@ -408,7 +408,7 @@ export default function App() {
   const [page, navigate] = useState("overview");
   const [selected,select]=useState(1);
   const [people,setPeople]=useState(patients);
-  const [clinic,setClinic]=useState({name:"Marcelo Figueiredo"});
+  const [clinic,setClinic]=useState({name:"Marcelo Figueiredo",uf:"PI",cro:"3812"});
   const [active,focusVisit]=useState(null);
   const [bookings,updateBookings]=useState(()=>appointments.map((a,i)=>({...a,date:dayKey(0),patientId:patients[i].id})));
   const visits=bookings.map(a=>({...a,patient:people.find(p=>p.id===a.patientId).name}));
